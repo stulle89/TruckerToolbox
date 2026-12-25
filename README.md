@@ -20,6 +20,10 @@ leaving the game. The menu is available in English and German.
 
 <img src="images/light.png" alt="The Light section of the Graphics tab" width="500">
 
+**Example: Navigation**
+
+<img src="images/navi_ingame.png" alt="The Navigation section of the Graphics tab" width="800">
+
 ## Installation and usage
 
 > [!WARNING]
