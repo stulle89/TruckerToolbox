@@ -22,7 +22,7 @@ leaving the game. The menu is available in English and German.
 
 **Example: Navigation**
 
-<img src="images/navi_ingame.png" alt="The Navigation section of the Graphics tab" width="800">
+<img src="images/navi_ingame_en.png" alt="The Navigation section of the Graphics tab" width="800">
 
 ## Installation and usage
 
