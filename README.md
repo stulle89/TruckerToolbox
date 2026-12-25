@@ -4,9 +4,19 @@ Trucker Toolbox adds a menu to Euro Truck Simulator 2 that opens on top of the r
 It lets you adjust the game world, your truck or bus and the graphics while you drive, without
 leaving the game. The menu is available in English and German.
 
+**Example: Weather**
+
 <img src="images/weather.png" alt="The Weather tab of the menu" width="500">
 
+**Example: Charge**
+
+<img src="images/charge.png" alt="The Charge tab of the menu with an electric truck" width="500">
+
+**Example: Tuning**
+
 <img src="images/tuning.png" alt="The Tuning tab of the menu" width="500">
+
+**Example: Light**
 
 <img src="images/light.png" alt="The Light section of the Graphics tab" width="500">
 
@@ -25,6 +35,21 @@ leaving the game. The menu is available in English and German.
 
 After a game update, some functions may be disabled until the plugin is updated. The tested game
 version is listed in each release.
+
+## Update
+
+1. Quit the game. It locks the DLL while it is running.
+2. Download the new `TruckerToolbox.dll` from the [latest release](../../releases/latest).
+3. Overwrite the old `TruckerToolbox.dll` in the `bin/win_x64/plugins` folder with the new one.
+
+Keep `TruckerToolbox.ini` in the same folder. It contains your settings, which the new version continues
+to use. The installed version is shown at the bottom right of the menu.
+
+## Uninstall
+
+1. Quit the game.
+2. Delete `TruckerToolbox.dll` from the `bin/win_x64/plugins` folder.
+3. Delete `TruckerToolbox.ini` from the same folder to remove your settings as well.
 
 ## License
 
