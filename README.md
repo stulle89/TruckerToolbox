@@ -10,11 +10,11 @@ These are only some of the functions. The pictures are drawings, not screenshots
 
 ### Weather and time of day
 
-<img src="images/weather.png" alt="A truck in the sun and in the snow, a bus in the rain, and the sky from night to day" width="800">
+<img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, and the sky from night to day" width="800">
 
 ### Refuel, charge and repair
 
-<img src="images/service.png" alt="A truck is refueled, an electric bus is charged, and a damaged truck is repaired" width="800">
+<img src="images/service.png" alt="A bus is refueled, an electric truck is charged, and a damaged truck is repaired" width="800">
 
 ### Lights
 
