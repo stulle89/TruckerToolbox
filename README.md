@@ -16,6 +16,10 @@ These are only some of the functions. The pictures are drawings, not screenshots
 
 <img src="images/service.png" alt="A bus is refueled, an electric truck is charged, and a damaged truck is repaired" width="800">
 
+### Axles, doors and sunblinds
+
+<img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised lift axles and differential lock, and a bus with open doors and sunblinds" width="800">
+
 ### Lights
 
 <img src="images/light.png" alt="A road at night with the default and with improved headlights, and colored daytime running lights and ambient lighting" width="800">
@@ -35,6 +39,14 @@ These are only some of the functions. The pictures are drawings, not screenshots
 ### Gates and blocked roads
 
 <img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols or small dots" width="800">
+
+### Economy
+
+<img src="images/economy.png" alt="A truck and a bus earn more money and experience points with a factor of 2 and 10" width="800">
+
+### Passengers
+
+<img src="images/passengers.png" alt="The satisfaction of the passengers of a bus with the default sensitivity, without it and with a high one" width="800">
 
 ## The menu
 
