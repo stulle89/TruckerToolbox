@@ -57,4 +57,4 @@ to use. The installed version is shown at the bottom right of the menu.
 
 ## License
 
-Free to use. All rights reserved. The source code is not part of this repository.
+Free to use. All rights reserved.
