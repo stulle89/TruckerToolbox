@@ -4,25 +4,49 @@ Trucker Toolbox adds a menu to Euro Truck Simulator 2 that opens on top of the r
 It lets you adjust the game world, your truck or bus and the graphics while you drive, without
 leaving the game. The menu is available in English and German.
 
-**Example: Weather**
+## What it changes in the game
 
-<img src="images/weather.png" alt="The Weather tab of the menu" width="500">
+These are only some of the functions. The pictures are drawings, not screenshots of the game.
 
-**Example: Charge**
+### Weather and time of day
 
-<img src="images/charge.png" alt="The Charge tab of the menu with an electric truck" width="500">
+<img src="images/weather.png" alt="A truck in the sun and in the snow, a bus in the rain, and the sky from night to day" width="800">
 
-**Example: Tuning**
+### Refuel, charge and repair
 
-<img src="images/tuning.png" alt="The Tuning tab of the menu" width="500">
+<img src="images/service.png" alt="A truck is refueled, an electric bus is charged, and a damaged truck is repaired" width="800">
 
-**Example: Light**
+### Lights
 
-<img src="images/light.png" alt="The Light section of the Graphics tab" width="500">
+<img src="images/light.png" alt="A road at night with the default and with improved headlights, and colored daytime running lights and ambient lighting" width="800">
 
-**Example: Navigation**
+### Navigation
 
-<img src="images/navi_ingame_en.png" alt="The Navigation section of the Graphics tab" width="800">
+<img src="images/navigation.png" alt="The navigation map with the colors of the game and with the Maps colors for day and night" width="800">
+
+### Widgets
+
+<img src="images/widgets.png" alt="The view of the driver with widgets for time, destination, speed, fuel and more" width="800">
+
+### Traffic and road events
+
+<img src="images/traffic.png" alt="A motorway with no, normal and dense traffic, and accidents, roadworks, police and a helicopter" width="800">
+
+### Gates and blocked roads
+
+<img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols or small dots" width="800">
+
+## The menu
+
+Click a picture to enlarge it.
+
+| Tuning | Light |
+| :---: | :---: |
+| <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> | <img src="images/menu_light.png" alt="The Light section of the Graphics tab" width="400"> |
+| **Navigation** | **Traffic** |
+| <img src="images/menu_navigation.png" alt="The Navigation section of the Graphics tab" width="400"> | <img src="images/menu_traffic.png" alt="The Traffic section of the Gameplay tab" width="400"> |
+| **Charge** | |
+| <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | |
 
 ## Installation and usage
 
