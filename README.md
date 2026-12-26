@@ -8,9 +8,9 @@ leaving the game. The menu is available in English and German.
 
 These are only some of the functions. The pictures are drawings, not screenshots of the game.
 
-### Weather and time of day
+### Weather, time of day and sleep
 
-<img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, and the sky from night to day" width="800">
+<img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, the sky from night to day, and a truck whose driver sleeps next to a road at night" width="800">
 
 ### Refuel, charge and repair
 
