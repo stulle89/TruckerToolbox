@@ -28,6 +28,10 @@ These are only some of the functions. The pictures are drawings, not screenshots
 
 <img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised lift axles and differential lock, and a bus with open doors and sunblinds" width="800">
 
+### Tuning and workshop
+
+<img src="images/tuning.png" alt="A truck climbs a hill faster with more engine power, a bus with a low and a high axle ratio, and a workshop that opens around a truck in the landscape" width="800">
+
 ### Lights
 
 <img src="images/light.png" alt="A road at night with the default and with improved headlights, and colored daytime running lights and ambient lighting" width="800">
@@ -54,7 +58,7 @@ These are only some of the functions. The pictures are drawings, not screenshots
 
 ### Passengers
 
-<img src="images/passengers.png" alt="The satisfaction of the passengers of a bus with the default sensitivity, without it and with a high one" width="800">
+<img src="images/passengers.png" alt="The satisfaction of the passengers of a bus with different sensitivity, and the sounds of drunk passengers" width="800">
 
 ## The menu
 
@@ -93,6 +97,9 @@ to use. The installed version is shown at the bottom right of the menu.
 1. Quit the game.
 2. Delete `TruckerToolbox.dll` from the `bin/win_x64/plugins` folder.
 3. Delete `TruckerToolbox.ini` from the same folder to remove your settings as well.
+
+Trucker Toolbox never modifies your savegame files or the files of the game, so there is nothing to restore.
+Progress that you made while using it, such as money and XP, is saved by the game as usual and is kept.
 
 ## Build it yourself
 
