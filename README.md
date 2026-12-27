@@ -50,7 +50,7 @@ These are only some of the functions. The pictures are drawings, not screenshots
 
 ### Gates and blocked roads
 
-<img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols, small dots or road markings" width="800">
+<img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols or small dots" width="800">
 
 ### Economy
 
