@@ -4,6 +4,14 @@ Trucker Toolbox adds a menu to Euro Truck Simulator 2 that opens on top of the r
 It lets you adjust the game world, your truck or bus and the graphics while you drive, without
 leaving the game. The menu is available in English and German.
 
+> [!WARNING]
+> **The official DLL is only published under [Releases](../../releases) in this
+> repository.** Do not install a `TruckerToolbox.dll` from any other source.
+
+> [!NOTE]
+> **The full source code is also published under [Releases](../../releases).** You can check it and
+> [build the DLL yourself](#build-it-yourself).
+
 ## What it changes in the game
 
 These are only some of the functions. The pictures are drawings, not screenshots of the game.
@@ -62,11 +70,6 @@ Click a picture to enlarge it.
 
 ## Installation and usage
 
-> [!WARNING]
-> **The DLL is only published under [Releases](../../releases) in this
-> repository.** It is not offered for download anywhere else. Do not install a `TruckerToolbox.dll` from
-> any other source.
-
 1. Download `TruckerToolbox.dll` from the [latest release](../../releases/latest).
 2. Copy `TruckerToolbox.dll` to the `bin/win_x64/plugins` folder in the installation
    folder of Euro Truck Simulator 2. Create the `plugins` folder if it does not exist.
@@ -91,6 +94,27 @@ to use. The installed version is shown at the bottom right of the menu.
 2. Delete `TruckerToolbox.dll` from the `bin/win_x64/plugins` folder.
 3. Delete `TruckerToolbox.ini` from the same folder to remove your settings as well.
 
+## Build it yourself
+
+This requires Visual Studio or its Build Tools with "Desktop development with C++", which includes CMake.
+
+1. Download the source code `TruckerToolbox-<version>-source.zip` from the
+   [latest release](../../releases/latest) and extract it.
+2. Download the SCS Telemetry SDK from SCS Software and extract it into the same folder so that
+   `SDK/include/scssdk_telemetry.h` exists. The SDK is not part of the source code.
+3. Open the "Developer PowerShell for VS" in this folder and run:
+
+   ```powershell
+   cmake -S . -B build -A x64
+   cmake --build build --config Release
+   ```
+
+The DLL is then in `build/Release/TruckerToolbox.dll`.
+
 ## License
 
-Free to use. All rights reserved.
+Copyright (C) 2026 Stulle
+
+Trucker Toolbox is free software under the [GNU General Public License v3.0](LICENSE). You may use, change
+and share it. If you share a changed version, you must also provide its source code under the same license.
+There is no warranty.
