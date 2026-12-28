@@ -1,8 +1,9 @@
 # Trucker Toolbox
 
-Trucker Toolbox adds a menu to Euro Truck Simulator 2 that opens on top of the running game.
-It lets you adjust the game world, your truck or bus and the graphics while you drive, without
-leaving the game. The menu is available in English and German.
+Trucker Toolbox adds a menu to Euro Truck Simulator 2 (ETS2). It can also be used in American
+Truck Simulator (ATS), but not everything has been tested there.
+
+The menu is available in :gb: English and :de: German.
 
 > [!WARNING]
 > **The official DLL is only published under [Releases](../../releases) in this
@@ -12,9 +13,11 @@ leaving the game. The menu is available in English and German.
 > **The full source code is also published under [Releases](../../releases).** You can check it and
 > [build the DLL yourself](#build-it-yourself).
 
+<br>
+
 ## What it changes in the game
 
-These are only some of the functions. Except for the screenshot of the widgets, the pictures are drawings.
+These are only some of the functions.
 
 ### Widgets
 
@@ -22,49 +25,75 @@ These are only some of the functions. Except for the screenshot of the widgets, 
 
 <img src="images/widgets_screenshot.jpg" alt="Screenshot of the game with two widgets, the navigation widget, the menu and the widget designer" width="800">
 
+<p align="right"><sub>The yellow outlines are only shown while the menu is open.</sub></p>
+
+<br>
+
 ### Job planner
 
 <img src="images/jobs.png" alt="The job planner: a random job, a truck job from Hamburg to Vienna with selected cargo, and a bus line with two stops in between" width="800">
+
+<br>
 
 ### Weather, time of day and sleep
 
 <img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, the sky from night to day, and a truck whose driver sleeps next to a road at night" width="800">
 
+<br>
+
 ### Refuel, charge and repair
 
 <img src="images/service.png" alt="A bus is refueled, an electric truck is charged, and a damaged truck is repaired" width="800">
+
+<br>
 
 ### Axles, doors and sunblinds
 
 <img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised lift axles and differential lock, and a bus with open doors and sunblinds" width="800">
 
+<br>
+
 ### Tuning and workshop
 
 <img src="images/tuning.png" alt="A truck climbs a hill faster with more engine power, a bus with a low and a high axle ratio, and a workshop that opens around a truck in the landscape" width="800">
+
+<br>
 
 ### Lights
 
 <img src="images/light.png" alt="A road at night with the default and with improved headlights, and colored daytime running lights and ambient lighting" width="800">
 
+<br>
+
 ### Navigation
 
 <img src="images/navigation.png" alt="The navigation map with the colors of the game and with the Maps colors for day and night" width="800">
+
+<br>
 
 ### Traffic and road events
 
 <img src="images/traffic.png" alt="A motorway with no, normal and dense traffic, and accidents, roadworks, police and a helicopter" width="800">
 
+<br>
+
 ### Gates and blocked roads
 
 <img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols or small dots" width="800">
+
+<br>
 
 ### Economy
 
 <img src="images/economy.png" alt="A truck and a bus earn more money and experience points with a factor of 2 and 10" width="800">
 
+<br>
+
 ### Passengers
 
 <img src="images/passengers.png" alt="The satisfaction of the passengers of a bus with different sensitivity, and the sounds of drunk passengers" width="800">
+
+<br>
 
 ## The menu
 
@@ -78,6 +107,8 @@ Click a picture to enlarge it.
 | **Charge** | **Job** |
 | <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | <img src="images/menu_job.png" alt="The Job tab of the menu with the current job and the button of the job planner" width="400"> |
 
+<br>
+
 ## Installation and usage
 
 1. Download `TruckerToolbox.dll` from the [latest release](../../releases/latest).
@@ -89,6 +120,8 @@ Click a picture to enlarge it.
 After a game update, some functions may be disabled until the plugin is updated. The tested game
 version is listed in each release.
 
+<br>
+
 ## Update
 
 1. Quit the game. It locks the DLL while it is running.
@@ -98,6 +131,8 @@ version is listed in each release.
 Keep `TruckerToolbox.ini` in the same folder. It contains your settings, which the new version continues
 to use. The installed version is shown at the bottom right of the menu.
 
+<br>
+
 ## Uninstall
 
 1. Quit the game.
@@ -106,6 +141,8 @@ to use. The installed version is shown at the bottom right of the menu.
 
 Trucker Toolbox never modifies your savegame files or the files of the game, so there is nothing to restore.
 Progress that you made while using it, such as money and XP, is saved by the game as usual and is kept.
+
+<br>
 
 ## Build it yourself
 
@@ -123,6 +160,8 @@ This requires Visual Studio or its Build Tools with "Desktop development with C+
    ```
 
 The DLL is then in `build/Release/TruckerToolbox.dll`.
+
+<br>
 
 ## License
 
