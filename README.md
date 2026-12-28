@@ -55,7 +55,7 @@ These are only some of the functions.
 
 ### Tuning and workshop
 
-<img src="images/tuning.png" alt="A truck climbs a hill faster with more engine power, a bus with a low and a high axle ratio, and a workshop that opens around a truck in the landscape" width="800">
+<img src="images/tuning.png" alt="A truck climbs a hill faster with more engine power, a bus with a low and a high axle ratio, a truck that stops earlier on a wet road with more tire grip, and a workshop that opens around a truck in the landscape" width="800">
 
 <br>
 
