@@ -14,7 +14,13 @@ leaving the game. The menu is available in English and German.
 
 ## What it changes in the game
 
-These are only some of the functions. The pictures are drawings, not screenshots of the game.
+These are only some of the functions. Except for the screenshot of the widgets, the pictures are drawings.
+
+### Widgets
+
+<img src="images/widgets.png" alt="The view of the driver with widgets for time, destination, speed, fuel and more" width="800">
+
+<img src="images/widgets_screenshot.jpg" alt="Screenshot of the game with two widgets, the navigation widget, the menu and the widget designer" width="800">
 
 ### Job planner
 
@@ -43,10 +49,6 @@ These are only some of the functions. The pictures are drawings, not screenshots
 ### Navigation
 
 <img src="images/navigation.png" alt="The navigation map with the colors of the game and with the Maps colors for day and night" width="800">
-
-### Widgets
-
-<img src="images/widgets.png" alt="The view of the driver with widgets for time, destination, speed, fuel and more" width="800">
 
 ### Traffic and road events
 
