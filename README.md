@@ -95,6 +95,12 @@ These are only some of the functions.
 
 <br>
 
+### Walking
+
+<img src="images/walking.png" alt="The driver sits in a truck, and walks around next to it after getting out" width="800">
+
+<br>
+
 ## The menu
 
 Click a picture to enlarge it.
