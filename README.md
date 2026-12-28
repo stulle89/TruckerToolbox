@@ -25,7 +25,7 @@ These are only some of the functions.
 
 <img src="images/widgets_screenshot.jpg" alt="Screenshot of the game with two widgets, the navigation widget, the menu and the widget designer" width="800">
 
-<p align="right"><sub>The yellow outlines are only shown while the menu is open.</sub></p>
+<p align="right"><sub>The yellow outlines are only shown in the widget tab of the menu.</sub></p>
 
 <br>
 
