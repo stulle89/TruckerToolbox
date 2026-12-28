@@ -16,6 +16,10 @@ leaving the game. The menu is available in English and German.
 
 These are only some of the functions. The pictures are drawings, not screenshots of the game.
 
+### Job planner
+
+<img src="images/jobs.png" alt="The job planner: a random job, a truck job from Hamburg to Vienna with selected cargo, and a bus line with two stops in between" width="800">
+
 ### Weather, time of day and sleep
 
 <img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, the sky from night to day, and a truck whose driver sleeps next to a road at night" width="800">
@@ -69,8 +73,8 @@ Click a picture to enlarge it.
 | <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> | <img src="images/menu_light.png" alt="The Light section of the Graphics tab" width="400"> |
 | **Navigation** | **Traffic** |
 | <img src="images/menu_navigation.png" alt="The Navigation section of the Graphics tab" width="400"> | <img src="images/menu_traffic.png" alt="The Traffic section of the Gameplay tab" width="400"> |
-| **Charge** | |
-| <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | |
+| **Charge** | **Job** |
+| <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | <img src="images/menu_job.png" alt="The Job tab of the menu with the current job and the button of the job planner" width="400"> |
 
 ## Installation and usage
 
