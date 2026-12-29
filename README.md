@@ -3,7 +3,8 @@
 Trucker Toolbox adds a menu to Euro Truck Simulator 2 (ETS2). It can also be used in American
 Truck Simulator (ATS), but not everything has been tested there.
 
-The menu is available in :gb: English and :de: German.
+The menu is available in nine languages: :gb: English, :de: German, :fr: French, :poland: Polish, :tr: Turkish,
+:brazil: Portuguese (Brazil), :es: Spanish, :it: Italian and :czech_republic: Czech.
 
 > [!WARNING]
 > **The official DLL is only published under [Releases](../../releases) in this
@@ -47,9 +48,9 @@ These are only some of the functions.
 
 <br>
 
-### Axles, doors and sunblinds
+### Axles, doors and sun blinds
 
-<img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised lift axles and differential lock, and a bus with open doors and sunblinds" width="800">
+<img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised liftable axles and differential lock, and a bus with open doors and sun blinds" width="800">
 
 <br>
 
@@ -97,7 +98,7 @@ These are only some of the functions.
 
 ### Walking
 
-<img src="images/walking.png" alt="The driver sits in a truck, and walks around next to it after getting out" width="800">
+<img src="images/walking.png" alt="The driver sits in a truck, and walks around next to it after getting out. The driver of a bus stands up and walks around inside" width="800">
 
 <br>
 
