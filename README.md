@@ -6,6 +6,8 @@ Truck Simulator (ATS), but not everything has been tested there.
 The menu is available in nine languages: :gb: English, :de: German, :fr: French, :poland: Polish, :tr: Turkish,
 :brazil: Portuguese (Brazil), :es: Spanish, :it: Italian and :czech_republic: Czech.
 
+<br>
+
 > [!WARNING]
 > **The official DLL is only published under [Releases](../../releases) in this
 > repository.** Do not install a `TruckerToolbox.dll` from any other source.
