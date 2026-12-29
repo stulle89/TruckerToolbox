@@ -20,7 +20,8 @@ The menu is available in nine languages: :gb: English, :de: German, :fr: French,
 
 ## What it changes in the game
 
-These are only some of the functions.
+These are only some of the functions. The [list of features](FEATURES.md) contains all of them, also in
+[German](FEATURES.de.md).
 
 ### Widgets
 
@@ -64,7 +65,7 @@ These are only some of the functions.
 
 ### Lights
 
-<img src="images/light.png" alt="A road at night with the default and with improved headlights, and colored daytime running lights and ambient lighting" width="800">
+<img src="images/light.png" alt="A road at night with the default and with improved headlights, a junction with and without cornering lights, and colored daytime running lights, ambient lighting and beacons" width="800">
 
 <br>
 
@@ -110,13 +111,13 @@ Click a picture to enlarge it.
 
 | Tuning | Light |
 | :---: | :---: |
-| <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> | <img src="images/menu_light.png" alt="The Light section of the Graphics tab" width="400"> |
+| <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> | <img src="images/menu_light.png" alt="The Light section of the Graphics tab with the headlights, daytime running lights and beacons" width="400"> |
 | **Navigation** | **Traffic** |
 | <img src="images/menu_navigation.png" alt="The Navigation section of the Graphics tab" width="400"> | <img src="images/menu_traffic.png" alt="The Traffic section of the Gameplay tab" width="400"> |
 | **Charge** | **Job** |
 | <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | <img src="images/menu_job.png" alt="The Job tab of the menu with the current job and the button of the job planner" width="400"> |
-| **Controls** | |
-| <img src="images/menu_controls.png" alt="The Vehicle section of the Controls tab" width="400"> | |
+| **Controls** | **Cornering lights** |
+| <img src="images/menu_controls.png" alt="The Vehicle section of the Controls tab" width="400"> | <img src="images/menu_cornering.png" alt="The cornering lights in the Light section of the Graphics tab" width="400"> |
 
 <br>
 
