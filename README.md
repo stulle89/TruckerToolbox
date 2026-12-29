@@ -1,4 +1,4 @@
-# Trucker Toolbox
+# <img src="images/logo_title.png" alt="Logo of Trucker Toolbox" width="32" align="absmiddle"> Trucker Toolbox
 
 Trucker Toolbox adds a menu to Euro Truck Simulator 2 (ETS2). It can also be used in American
 Truck Simulator (ATS), but not everything has been tested there.
@@ -15,6 +15,11 @@ The menu is available in nine languages: :gb: English, :de: German, :fr: French,
 > [!NOTE]
 > **The full source code is also published under [Releases](../../releases).** You can check it and
 > [build the DLL yourself](#build-it-yourself).
+
+<br>
+
+Do you have a question or an idea, or did you find a bug? Join the
+[Trucker Toolbox Discord server](https://discord.gg/MhzDJKhsyC).
 
 <br>
 
