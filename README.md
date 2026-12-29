@@ -112,6 +112,8 @@ Click a picture to enlarge it.
 | <img src="images/menu_navigation.png" alt="The Navigation section of the Graphics tab" width="400"> | <img src="images/menu_traffic.png" alt="The Traffic section of the Gameplay tab" width="400"> |
 | **Charge** | **Job** |
 | <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | <img src="images/menu_job.png" alt="The Job tab of the menu with the current job and the button of the job planner" width="400"> |
+| **Controls** | |
+| <img src="images/menu_controls.png" alt="The Vehicle section of the Controls tab" width="400"> | |
 
 <br>
 
