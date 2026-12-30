@@ -30,83 +30,83 @@ These are only some of the functions. The [list of features](FEATURES.md) contai
 
 ### Widgets
 
-<img src="images/widgets.png" alt="The view of the driver with widgets for time, destination, speed, fuel and more" width="800">
+<p align="center"><img src="images/widgets.png" alt="The view of the driver with widgets for time, destination, speed, fuel and more" width="800"></p>
 
-<img src="images/widgets_screenshot.jpg" alt="Screenshot of the game with two widgets, the navigation widget, the menu and the widget designer" width="800">
-
-<p align="right"><sub>The yellow outlines are only shown in the widget tab of the menu.</sub></p>
+<p align="center"><img src="images/widgets_screenshot.jpg" alt="Screenshot of the game with two widgets, the navigation widget, the menu and the widget designer" width="800"><br><sup>The yellow outlines are only shown while you edit the widgets in the menu.</sup></p>
 
 <br>
 
 ### Job planner
 
-<img src="images/jobs.png" alt="The job planner: a random job, a truck job from Hamburg to Vienna with selected cargo, and a bus line with two stops in between" width="800">
+<p align="center"><img src="images/jobs.png" alt="The job planner: a random job, a truck job from Hamburg to Vienna with selected cargo, and a bus line with two stops in between" width="800"></p>
 
 <br>
 
 ### Weather, time of day and sleep
 
-<img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, the sky from night to day, and a truck whose driver sleeps next to a road at night" width="800">
+<p align="center"><img src="images/weather.png" alt="A truck in the sun and in falling snow, a bus in the rain, the sky from night to day, and a truck whose driver sleeps next to a road at night" width="800"></p>
 
 <br>
 
 ### Refuel, charge and repair
 
-<img src="images/service.png" alt="A bus is refueled, an electric truck is charged, and a damaged truck is repaired" width="800">
+<p align="center"><img src="images/service.png" alt="A bus is refueled, an electric truck is charged, and a damaged truck is repaired" width="800"></p>
 
 <br>
 
 ### Axles, doors and sun blinds
 
-<img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised liftable axles and differential lock, and a bus with open doors and sun blinds" width="800">
+<p align="center"><img src="images/controls.png" alt="A truck with trailer with adjustable suspension, raised liftable axles and differential lock, and a bus with open doors and sun blinds" width="800"></p>
 
 <br>
 
 ### Tuning and workshop
 
-<img src="images/tuning.png" alt="A truck climbs a hill faster with more engine power, a bus with a low and a high axle ratio, a truck that stops earlier on a wet road with more tire grip, and a workshop that opens around a truck in the landscape" width="800">
+<p align="center"><img src="images/tuning.png" alt="A truck climbs a hill faster with more engine power, a bus with a low and a high axle ratio, a truck that stops earlier on a wet road with more tire grip, and a workshop that opens around a truck in the landscape" width="800"></p>
 
 <br>
 
 ### Lights
 
-<img src="images/light.png" alt="A road at night with the default and with improved headlights, a junction with and without cornering lights, and colored daytime running lights, ambient lighting and beacons" width="800">
+<p align="center"><img src="images/light.png" alt="A road at night with the default and with improved headlights, a junction with and without cornering lights, and colored daytime running lights, ambient lighting and beacons" width="800"></p>
+
+<p align="center"><img src="images/light_screenshot.jpg" alt="Screenshot of the game at night: the cornering light of a truck illuminates the road and the curb next to it" width="800"><br><sup>Example of the cornering lights</sup></p>
 
 <br>
 
 ### Navigation
 
-<img src="images/navigation.png" alt="The navigation map with the colors of the game and with the Maps colors for day and night" width="800">
+<p align="center"><img src="images/navigation.png" alt="The navigation map with the colors of the game and with the Maps colors for day and night" width="800"></p>
 
 <br>
 
 ### Traffic and road events
 
-<img src="images/traffic.png" alt="A motorway with no, normal and dense traffic, and accidents, roadworks, police and a helicopter" width="800">
+<p align="center"><img src="images/traffic.png" alt="A motorway with no, normal and dense traffic, and accidents, roadworks, police and a helicopter" width="800"></p>
 
 <br>
 
 ### Gates and blocked roads
 
-<img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols or small dots" width="800">
+<p align="center"><img src="images/barriers.png" alt="A truck stops at a toll gate or drives through it, and blocked roads with symbols or small dots" width="800"></p>
 
 <br>
 
 ### Economy
 
-<img src="images/economy.png" alt="A truck and a bus earn more money and experience points with a factor of 2 and 10" width="800">
+<p align="center"><img src="images/economy.png" alt="A truck and a bus earn more money and experience points with a factor of 2 and 10" width="800"></p>
 
 <br>
 
 ### Passengers
 
-<img src="images/passengers.png" alt="The satisfaction of the passengers of a bus with different sensitivity, and the sounds of drunk passengers" width="800">
+<p align="center"><img src="images/passengers.png" alt="The satisfaction of the passengers of a bus with different sensitivity, and the sounds of drunk passengers" width="800"></p>
 
 <br>
 
 ### Walking
 
-<img src="images/walking.png" alt="The driver sits in a truck, and walks around next to it after getting out. The driver of a bus stands up and walks around inside" width="800">
+<p align="center"><img src="images/walking.png" alt="The driver sits in a truck, and walks around next to it after getting out. The driver of a bus stands up and walks around inside" width="800"></p>
 
 <br>
 
