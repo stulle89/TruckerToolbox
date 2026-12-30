@@ -1,7 +1,7 @@
 # <img src="images/logo_title.png" alt="Logo of Trucker Toolbox" width="32" align="absmiddle"> Trucker Toolbox
 
-Trucker Toolbox adds a menu to Euro Truck Simulator 2 (ETS2). It can also be used in American
-Truck Simulator (ATS), but not everything has been tested there.
+Trucker Toolbox adds a menu to Euro Truck Simulator 2 (ETS2) and American Truck Simulator (ATS). It supports trucks,
+buses and cars. Most of the tests are done in ETS2.
 
 The menu is available in nine languages: :gb: English, :de: German, :fr: French, :poland: Polish, :tr: Turkish,
 :brazil: Portuguese (Brazil), :es: Spanish, :it: Italian and :czech_republic: Czech.
@@ -114,15 +114,19 @@ These are only some of the functions. The [list of features](FEATURES.md) contai
 
 Click a picture to enlarge it.
 
-| Tuning | Light |
+| Info | Tuning |
 | :---: | :---: |
-| <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> | <img src="images/menu_light.png" alt="The Light section of the Graphics tab with the headlights, daytime running lights and beacons" width="400"> |
+| <img src="images/menu_info.png" alt="The Info tab of the menu with the values of a truck" width="400"> | <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> |
+| **Light** | **Cornering lights** |
+| <img src="images/menu_light.png" alt="The Light section of the Graphics tab with the headlights, daytime running lights and beacons" width="400"> | <img src="images/menu_cornering.png" alt="The cornering lights in the Light section of the Graphics tab" width="400"> |
 | **Navigation** | **Traffic** |
 | <img src="images/menu_navigation.png" alt="The Navigation section of the Graphics tab" width="400"> | <img src="images/menu_traffic.png" alt="The Traffic section of the Gameplay tab" width="400"> |
+| **Passengers** | **Barriers** |
+| <img src="images/menu_passengers.png" alt="The Passengers section of the Gameplay tab with the sensitivity of the passengers of a bus" width="400"> | <img src="images/menu_barriers.png" alt="The Barriers section of the Gameplay tab with blocked roads and gates" width="400"> |
 | **Charge** | **Job** |
 | <img src="images/menu_charge.png" alt="The Charge tab of the menu with an electric truck" width="400"> | <img src="images/menu_job.png" alt="The Job tab of the menu with the current job and the button of the job planner" width="400"> |
-| **Controls** | **Cornering lights** |
-| <img src="images/menu_controls.png" alt="The Vehicle section of the Controls tab" width="400"> | <img src="images/menu_cornering.png" alt="The cornering lights in the Light section of the Graphics tab" width="400"> |
+| **Controls** | **Weather** |
+| <img src="images/menu_controls.png" alt="The Vehicle section of the Controls tab with the doors and sun blinds of a bus" width="400"> | <img src="images/menu_weather.png" alt="The Weather tab of the menu with the time of day, the weather and the sky" width="400"> |
 
 <br>
 
@@ -130,7 +134,7 @@ Click a picture to enlarge it.
 
 1. Download `TruckerToolbox.dll` from the [latest release](../../releases/latest).
 2. Copy `TruckerToolbox.dll` to the `bin/win_x64/plugins` folder in the installation
-   folder of Euro Truck Simulator 2. Create the `plugins` folder if it does not exist.
+   folder of the game. Create the `plugins` folder if it does not exist.
 3. Start the game and confirm the message about the use of SDK features.
 4. Start driving and press **Ctrl+F8** to open the menu.
 

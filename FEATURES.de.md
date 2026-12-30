@@ -3,12 +3,14 @@
 [English](FEATURES.md)
 
 Diese Liste enthält alle Funktionen von Trucker Toolbox in der Reihenfolge des Menüs. Manche hängen vom Fahrzeug ab oder benötigen ein DLC
-oder den Singleplayer. Wenn nichts anderes angegeben ist, funktionieren sie mit LKW und Bussen, mit Diesel- und mit Elektroantrieb.
+oder den Singleplayer. Wenn nichts anderes angegeben ist, funktionieren sie in Euro Truck Simulator 2 und
+American Truck Simulator, mit LKW, Bussen und Autos, mit Verbrennungsmotor und mit Elektroantrieb.
 
 ## Allgemein
 
 - Menü im Spiel, das mit der Maus bedient wird. Es lässt sich verschieben und öffnet sich mit Strg+F8.
 - Neun Sprachen: Englisch, Deutsch, Französisch, Polnisch, Türkisch, Portugiesisch (Brasilien), Spanisch, Italienisch und Tschechisch.
+- Einheiten und Währung entsprechen deinen Optionen im Spiel.
 - Deine Einstellungen bleiben nach einem Neustart des Spiels erhalten und lassen sich auf die Standardwerte zurücksetzen.
 - Deine Spielstände und die Dateien des Spiels werden nie verändert.
 
@@ -25,6 +27,7 @@ oder den Singleplayer. Wenn nichts anderes angegeben ist, funktionieren sie mit 
 - **Auftragsplaner** (Singleplayer): Lässt das Spiel einen Auftrag nach deinen Kriterien erzeugen.
   - LKW: Start, Ziel und Fracht, auch für deinen eigenen Auflieger.
   - Busse: Start, Ziel und Zwischenhalte, auch Ausflugsfahrten.
+  - Autos: Start, Ziel und Fracht, für Schnellaufträge und die Auftragsbörse.
   - Start und Ziel lassen sich aus einer Liste oder auf der Karte des Spiels auswählen.
   - Deine aktuelle Position kann als Start verwendet werden.
   - Alles, was du nicht auswählst, ist zufällig.
@@ -82,7 +85,7 @@ oder den Singleplayer. Wenn nichts anderes angegeben ist, funktionieren sie mit 
 - **Widgets**
   - Bis zu sechs Widgets zeigen Informationen während der Fahrt, im Aussehen des Spiels.
   - Ein Designer für Inhalt und Reihenfolge per Drag-and-drop.
-  - 27 Einträge, zum Beispiel Uhrzeit, Pausen, Geschwindigkeit, Tempolimit, Gang, Retarder, Tank oder Batterie, Licht, Ziel, Ankunft,
+  - 28 Einträge, zum Beispiel Uhrzeit, Echtzeit, Pausen, Geschwindigkeit, Tempolimit, Gang, Retarder, Tank oder Batterie, Licht, Ziel, Ankunft,
     Fracht, Fahrgäste, Auftragserlös und Schaden.
   - Einstellbar sind Position, Helligkeit, Hintergrundtransparenz und Hintergrundart.
   - Jedes Widget kann nur innen oder nur außen angezeigt werden.
@@ -111,7 +114,7 @@ oder den Singleplayer. Wenn nichts anderes angegeben ist, funktionieren sie mit 
 - **Karte**
   - Das Spiel kann bei geöffneter Karte weiterlaufen, wie im Konvoi. Nur im Singleplayer.
 - **Wirtschaft**
-  - Faktoren für Auszahlung und Erfahrungspunkte, getrennt für LKW und Busse.
+  - Faktoren für Auszahlung und Erfahrungspunkte, getrennt für LKW und Busse. Für Autos nur die Auszahlung.
 - **Verkehr**
   - Verkehrsdichte von keinem Verkehr bis zur zehnfachen Menge.
   - Häufigkeit von Straßenereignissen, getrennt für Unfälle, Baustellen, Polizei und Zoll, Absperrungen, Reifen und Müll,

@@ -3,12 +3,14 @@
 [Deutsch](FEATURES.de.md)
 
 This list contains all functions of Trucker Toolbox, in the order of the menu. Some of them depend on the vehicle, or need a DLC
-or single player. Unless noted otherwise, they work with trucks and buses, with a diesel or an electric drive.
+or single player. Unless noted otherwise, they work in Euro Truck Simulator 2 and American
+Truck Simulator, with trucks, buses and cars, with a combustion engine or an electric drive.
 
 ## General
 
 - Menu inside the game that is used with the mouse. It can be moved and opens with Ctrl+F8.
 - Nine languages: English, German, French, Polish, Turkish, Portuguese (Brazil), Spanish, Italian and Czech.
+- Units and currency are the ones that you have selected in the options of the game.
 - Your settings are kept after a restart of the game and can be reset to their defaults.
 - Your savegame files and the files of the game are never modified.
 
@@ -25,6 +27,7 @@ or single player. Unless noted otherwise, they work with trucks and buses, with 
 - **Job planner** (single player): lets the game create a job that matches your criteria.
   - Trucks: start, destination and cargo, also for your own trailer.
   - Buses: start, destination and stops in between, also tourist jobs.
+  - Cars: start, destination and cargo, for quick jobs and the dispatch market.
   - Start and destination can be selected from a list or on the map of the game.
   - Your current position can be used as the start.
   - Everything that you do not select is random.
@@ -82,7 +85,7 @@ or single player. Unless noted otherwise, they work with trucks and buses, with 
 - **Widgets**
   - Up to six widgets show information while driving, in the look of the game.
   - A designer for their content and order with drag and drop.
-  - 27 entries, for example time, breaks, speed, speed limit, gear, retarder, fuel or charge, lights, destination, arrival, cargo,
+  - 28 entries, for example time, real time, breaks, speed, speed limit, gear, retarder, fuel or charge, lights, destination, arrival, cargo,
     passengers, income and damage.
   - Adjustable position, brightness, background opacity and background style.
   - Each widget can be shown only inside or only outside the vehicle.
@@ -111,7 +114,7 @@ or single player. Unless noted otherwise, they work with trucks and buses, with 
 - **Map**
   - The game can continue while the map is open, as in a convoy. Only for single player.
 - **Economy**
-  - Factors for the payout and the experience points, separately for trucks and buses.
+  - Factors for the payout and the experience points, separately for trucks and buses. For cars only the payout.
 - **Traffic**
   - Traffic density from none to ten times as much.
   - Frequency of road events, separately for accidents, roadworks, police and customs, barriers, tires and trash, city events and

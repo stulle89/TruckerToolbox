@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+	<title>Trucker Toolbox</title>
+	<defs>
+		<linearGradient id="background" x2="0" y2="1"><stop offset="0" stop-color="#3b454d"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+	</defs>
+	<rect width="1024" height="1024" rx="200" fill="url(#background)"/>
+	<!-- The handle of the toolbox -->
+	<path d="M372 270V206Q372 158 420 158H604Q652 158 652 206V270" fill="none" stroke="#ececec" stroke-width="50" stroke-linejoin="round"/>
+	<!-- Wheels and mirrors -->
+	<rect x="244" y="790" width="124" height="98" rx="26" fill="#0b0c0d"/>
+	<rect x="656" y="790" width="124" height="98" rx="26" fill="#0b0c0d"/>
+	<path d="M232 372H166M792 372H858" stroke="#ececec" stroke-width="22"/>
+	<rect x="128" y="346" width="58" height="164" rx="20" fill="#ececec"/>
+	<rect x="838" y="346" width="58" height="164" rx="20" fill="#ececec"/>
+	<!-- The lid is the cab with its windscreen -->
+	<path d="M212 560V336Q212 256 292 256H732Q812 256 812 336V560Z" fill="#f9b626"/>
+	<path d="M272 506L290 344Q293 322 316 322H708Q731 322 734 344L752 506Z" fill="#1d2730"/>
+	<path d="M316 322H470L386 506H272L290 344Q293 322 316 322Z" fill="#34444f"/>
+	<!-- The box is the front with the lights -->
+	<path d="M212 584H812V760H212Z" fill="#f9b626"/>
+	<path d="M196 744H828V796Q828 832 792 832H232Q196 832 196 796Z" fill="#b4810c"/>
+	<rect x="236" y="640" width="116" height="66" rx="20" fill="#ffffff"/>
+	<rect x="672" y="640" width="116" height="66" rx="20" fill="#ffffff"/>
+	<rect x="384" y="626" width="256" height="150" rx="22" fill="#17181a"/>
+	<!-- A wrench as the emblem -->
+	<g transform="translate(512 701) rotate(-24)">
+		<rect x="-66" y="-15" width="132" height="30" fill="#ececec"/>
+		<circle cx="-74" r="37" fill="#ececec"/>
+		<circle cx="74" r="37" fill="#ececec"/>
+		<path d="M-116 -14H-74L-64 0L-74 14H-116ZM116 -14H74L64 0L74 14H116Z" fill="#17181a"/>
+	</g>
+	<!-- The latches -->
+	<rect x="268" y="536" width="66" height="74" rx="14" fill="#ececec"/>
+	<rect x="690" y="536" width="66" height="74" rx="14" fill="#ececec"/>
+</svg>
