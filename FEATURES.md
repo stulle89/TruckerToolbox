@@ -51,6 +51,7 @@ Truck Simulator, with trucks, buses and cars, with a combustion engine or an ele
   - Raise and lower the suspension at the front and rear, or reset it.
   - Liftable axles of the truck and trailer, and the differential lock.
   - Windows, sun blinds and the doors of a bus.
+  - Buses are lowered on the side of their doors while these are open, can be switched off.
   - Windscreen wipers with adjustable speed.
 - **Light**
   - Light modes, high beam, hazard warning, beacon and interior lights.
@@ -67,6 +68,10 @@ Truck Simulator, with trucks, buses and cars, with a combustion engine or an ele
   - Axle ratio, with presets for typical uses such as highway, mountains or heavy load.
   - Shifting mode of the automatic gearbox: Eco, Normal or Power.
   - Shift time.
+- **Suspension**
+  - Height and stiffness for all wheels, the front, the rear, an axle or a single wheel.
+  - Height optionally also for the trailer.
+  - Lowrider: automatic movement up and down for all wheels, only the front or only the rear, with adjustable travel and speed.
 - **Tires**
   - Tire grip, optionally also for the trailer.
   - Shows the current grip, the surface and the wetness.

@@ -18,8 +18,8 @@ The menu is available in nine languages: :gb: English, :de: German, :fr: French,
 
 <br>
 
-Do you have a question or an idea, or did you find a bug? Join the
-[Trucker Toolbox Discord server](https://discord.gg/MhzDJKhsyC).
+Do you have a question or an idea, or did you find a bug?
+[Write me on Reddit](https://www.reddit.com/user/stullepulle/).
 
 <br>
 

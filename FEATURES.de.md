@@ -51,6 +51,7 @@ American Truck Simulator, mit LKW, Bussen und Autos, mit Verbrennungsmotor und m
   - Luftfederung vorne und hinten anheben, absenken oder zurücksetzen.
   - Liftachsen von LKW und Auflieger sowie die Differentialsperre.
   - Fenster, Sonnenrollos und die Türen eines Busses.
+  - Busse senken sich bei offenen Türen auf der Türseite ab, abschaltbar.
   - Scheibenwischer mit einstellbarer Geschwindigkeit.
 - **Licht**
   - Lichtmodi, Fernlicht, Warnblinkanlage, Rundumleuchte und Innenbeleuchtung.
@@ -67,6 +68,10 @@ American Truck Simulator, mit LKW, Bussen und Autos, mit Verbrennungsmotor und m
   - Achsübersetzung, mit Vorgaben für typische Einsätze wie Autobahn, Gebirge oder Schwerlast.
   - Schaltmodus der Automatik: Eco, Normal oder Power.
   - Schaltzeit.
+- **Federung**
+  - Höhe und Steifigkeit für alle Räder, vorne, hinten, eine Achse oder ein einzelnes Rad.
+  - Höhe optional auch für den Auflieger.
+  - Lowrider: automatisch auf und ab, alle Räder, nur vorne oder nur hinten, mit einstellbarem Federweg und einstellbarer Geschwindigkeit.
 - **Reifen**
   - Reifengrip, optional auch für den Auflieger.
   - Zeigt den aktuellen Grip, den Untergrund und die Nässe.
