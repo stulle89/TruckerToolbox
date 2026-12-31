@@ -396,7 +396,7 @@ namespace
 		const SIZE screen{client.right, client.bottom};
 		const widget::layout content = widget::arrange(options.items,
 			widget::example(preview_type, current_state.game, current_state.options.menu_language, widget::last_values()), *source, current_state.options.menu_language,
-			(std::min)(widget::available_width(screen), widest));
+			(std::min)(widget::available_width(screen, options.size), widest));
 		if (content.boxes.empty())
 		{
 			return;

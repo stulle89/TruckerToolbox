@@ -287,6 +287,8 @@ namespace menu_ui
 		control_hud_background_default,
 		control_hud_brightness_slider,
 		control_hud_brightness_default,
+		control_hud_size_slider,
+		control_hud_size_default,
 		control_hud_separate,
 		control_hud_continuous,
 		control_hud_designer,

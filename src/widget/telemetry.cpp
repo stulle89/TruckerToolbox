@@ -1,6 +1,7 @@
 #include "widget/telemetry.h"
 
 #include "common/scssdk_telemetry_common_channels.h"
+#include "common/scssdk_telemetry_job_common_channels.h"
 #include "common/scssdk_telemetry_trailer_common_channels.h"
 #include "common/scssdk_telemetry_truck_common_channels.h"
 
@@ -191,8 +192,7 @@ namespace
 		return result;
 	}
 
-	// The documentation of the telemetry only contains the name of this configuration. The attributes are the ones
-	// that the game sends since the version 1.62.
+	// There are no attributes without a job. The index of an attribute is the stage to which it belongs.
 	bus_job read_bus_job(const scs_telemetry_configuration_t &configuration)
 	{
 		bus_job result;
@@ -202,9 +202,9 @@ namespace
 		for (const scs_named_value_t *attribute = configuration.attributes; attribute->name; ++attribute)
 		{
 			read_income(*attribute, result.income);
-			read_number(*attribute, "bus.stages.count", count);
-			read_number(*attribute, "bus.stages.current", current);
-			read_name(*attribute, "bus_job.market", result.market);
+			read_number(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_bus_stages_count, count);
+			read_number(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_bus_stages_current, current);
+			read_name(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_bus_job_market, result.market);
 			if (attribute->index == SCS_U32_NIL || attribute->index >= most_stages)
 			{
 				continue;
@@ -214,11 +214,11 @@ namespace
 				stages.resize(attribute->index + 1);
 			}
 			stage &item = stages[attribute->index];
-			read_text(*attribute, "source_stop.name", item.start);
-			read_text(*attribute, "destination_stop.name", item.stop);
-			read_number(*attribute, "destination_stop.arrival_time.planned", item.planned_arrival);
-			read_number(*attribute, "source_stop.entering_passengers.planned", item.entering);
-			read_number(*attribute, "destination_stop.leaving_passengers.planned", item.leaving);
+			read_text(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_source_stop_name, item.start);
+			read_text(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_destination_stop_name, item.stop);
+			read_number(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_destination_stop_arrival_time_planned, item.planned_arrival);
+			read_number(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_source_stop_entering_passengers_planned, item.entering);
+			read_number(*attribute, SCS_TELEMETRY_CONFIG_ATTRIBUTE_destination_stop_leaving_passengers_planned, item.leaving);
 		}
 		if (current >= count || current >= stages.size())
 		{
@@ -306,7 +306,7 @@ namespace widget
 			{SCS_TELEMETRY_TRUCK_CHANNEL_navigation_distance, values.distance},
 			{SCS_TELEMETRY_TRUCK_CHANNEL_navigation_time, values.driving_time},
 			{SCS_TELEMETRY_TRUCK_CHANNEL_navigation_speed_limit, values.speed_limit},
-			{"bus_job.average_satisfaction", values.satisfaction},
+			{SCS_TELEMETRY_BUS_JOB_CHANNEL_average_satisfaction, values.satisfaction},
 			{SCS_TELEMETRY_TRUCK_CHANNEL_wear_engine, received.vehicle_damage[0]},
 			{SCS_TELEMETRY_TRUCK_CHANNEL_wear_transmission, received.vehicle_damage[1]},
 			{SCS_TELEMETRY_TRUCK_CHANNEL_wear_cabin, received.vehicle_damage[2]},

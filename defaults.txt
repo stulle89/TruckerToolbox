@@ -93,6 +93,7 @@ Widget=off
 WidgetPosition=top
 WidgetBackground=80%
 WidgetBrightness=100%
+WidgetSize=100%
 WidgetBackgroundStyle=default
 WidgetItems=time,destination,distance,arrival,remaining_time,speed,speed_limit,gear,fuel,blinkers,damage
 NaviWidget=off
