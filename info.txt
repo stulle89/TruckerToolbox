@@ -1,0 +1,4 @@
+GameVersion=1.62.4.2
+Author=Stulle, Claude
+Testers=IrrerMitPlan
+Website=https://github.com/stulle89/TruckerToolbox

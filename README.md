@@ -13,8 +13,9 @@ The menu is available in nine languages: :gb: English, :de: German, :fr: French,
 > repository.** Do not install a `TruckerToolbox.dll` from any other source.
 
 > [!NOTE]
-> **The full source code is also published under [Releases](../../releases).** You can check it and
-> [build the DLL yourself](#build-it-yourself).
+> **The full source code is in this repository.** The DLL of a release is [built from it by GitHub](../../actions). You can check it
+> and [build the DLL yourself](#build-it-yourself). To check that a downloaded DLL really comes from this build, use the
+> [GitHub CLI](https://cli.github.com): `gh attestation verify TruckerToolbox.dll -R stulle89/TruckerToolbox`.
 
 <br>
 
@@ -169,9 +170,8 @@ Progress that you made while using it, such as money and XP, is saved by the gam
 
 This requires Visual Studio or its Build Tools with "Desktop development with C++", which includes CMake.
 
-1. Download the source code `TruckerToolbox-<version>-source.zip` from the
-   [latest release](../../releases/latest) and extract it.
-2. Download the SCS Telemetry SDK from SCS Software and extract it into the same folder so that
+1. Download "Source code (zip)" from the [latest release](../../releases/latest) and extract it.
+2. Download the [SCS Telemetry SDK](https://modding.scssoft.com/wiki/Documentation/Engine/SDK/Telemetry) from SCS Software and extract it into the same folder so that
    `SDK/include/scssdk_telemetry.h` exists. The SDK is not part of the source code.
 3. Open the "Developer PowerShell for VS" in this folder and run:
 
