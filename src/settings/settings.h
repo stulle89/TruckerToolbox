@@ -578,6 +578,10 @@ namespace settings
 	constexpr int lowest_widget_brightness = 20;
 	constexpr int highest_widget_brightness = 100;
 	constexpr int widget_brightness_step = 5;
+	// The size of the widgets and of the navi widget in percent of the standard size. The mirror widgets have their own limits.
+	constexpr int lowest_hud_size = 50;
+	constexpr int highest_hud_size = 200;
+	constexpr int hud_size_step = 5;
 
 	// When a widget is shown, like the option for the widgets of the game.
 	enum class widget_visibility
@@ -597,6 +601,7 @@ namespace settings
 		widget_position position = {TRUCKERTOOLBOX_WIDGET_PLACE};
 		int background = TRUCKERTOOLBOX_WIDGET_BACKGROUND;
 		int brightness = TRUCKERTOOLBOX_WIDGET_BRIGHTNESS;
+		int size = TRUCKERTOOLBOX_WIDGET_SIZE;
 		// One background for the whole widget instead of one for each entry.
 		bool continuous = TRUCKERTOOLBOX_WIDGET_CONTINUOUS;
 		widget_items items = {TRUCKERTOOLBOX_WIDGET_ITEM_COUNT, {TRUCKERTOOLBOX_WIDGET_ITEMS}};
@@ -626,11 +631,6 @@ namespace settings
 		longer
 	};
 	constexpr int navi_length_count = static_cast<int>(navi_length::longer) + 1;
-
-	// In percent of the standard size.
-	constexpr int lowest_navi_size = 50;
-	constexpr int highest_navi_size = 200;
-	constexpr int navi_size_step = 5;
 
 	struct navi_options
 	{

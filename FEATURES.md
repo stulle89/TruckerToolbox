@@ -92,7 +92,7 @@ Truck Simulator, with trucks, buses and cars, with a combustion engine or an ele
   - A designer for their content and order with drag and drop.
   - 28 entries, for example time, real time, breaks, speed, speed limit, gear, retarder, fuel or charge, lights, destination, arrival, cargo,
     passengers, income and damage.
-  - Adjustable position, brightness, background opacity and background style.
+  - Adjustable position, size, brightness, background opacity and background style.
   - Each widget can be shown only inside or only outside the vehicle.
 - **Navi widget**
   - Shows the map of the navigation while driving.

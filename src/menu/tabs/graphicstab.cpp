@@ -130,24 +130,24 @@ namespace
 	constexpr REAL hud_bar_height = 10;
 	constexpr REAL hud_notice_top = hud_screen_top + hud_screen_height + graphics_notice_gap;
 	constexpr REAL hud_background_top = hud_notice_top + graphics_notice_height + hud_row_gap;
-	constexpr REAL hud_brightness_top = hud_background_top + graphics_row_height + hud_row_gap;
-	constexpr REAL hud_style_top = hud_brightness_top + graphics_row_height + hud_row_gap;
-	constexpr REAL hud_design_top = hud_style_top + graphics_row_height + hud_row_gap;
-	constexpr REAL hud_card_height = hud_design_top + graphics_row_height + card_padding - hud_top;
-	// The navi widget has its own rows below the place. They are smaller, so that five of them have the height of the four other ones.
-	constexpr REAL navi_button_height = 30;
-	constexpr REAL navi_row_height = graphics_heading_height + 4 + navi_button_height;
-	constexpr REAL navi_row_step = navi_row_height + 13;
-	constexpr REAL navi_label_gap = 4;
+	// The five rows below the place are smaller than the ones above.
+	constexpr REAL hud_button_height = 30;
+	constexpr REAL hud_row_height = graphics_heading_height + 4 + hud_button_height;
+	constexpr REAL hud_row_step = hud_row_height + 13;
+	constexpr REAL hud_label_gap = 4;
+	constexpr REAL hud_brightness_top = hud_background_top + hud_row_step;
+	constexpr REAL hud_size_top = hud_brightness_top + hud_row_step;
+	constexpr REAL hud_style_top = hud_size_top + hud_row_step;
+	constexpr REAL hud_design_top = hud_style_top + hud_row_step;
+	constexpr REAL hud_card_height = hud_design_top + hud_row_height + card_padding - hud_top;
+	// The navi widget has other rows at the same places.
 	constexpr REAL navi_view_top = hud_background_top;
-	constexpr REAL navi_format_top = navi_view_top + navi_row_step;
-	constexpr REAL navi_length_top = navi_format_top + navi_row_step;
-	constexpr REAL navi_size_top = navi_length_top + navi_row_step;
-	constexpr REAL navi_background_top = navi_size_top + navi_row_step;
+	constexpr REAL navi_format_top = hud_brightness_top;
+	constexpr REAL navi_length_top = hud_size_top;
+	constexpr REAL navi_size_top = hud_style_top;
+	constexpr REAL navi_background_top = hud_design_top;
 	// The places behind the other widgets are next to the usual ones.
 	constexpr REAL navi_place_height = 24;
-	constexpr REAL navi_card_height = navi_background_top + navi_row_height + card_padding - hud_top;
-	static_assert(navi_card_height <= hud_card_height);
 	constexpr REAL map_card_padding = 12;
 	constexpr REAL map_preset_top = map_card_padding;
 	constexpr REAL map_preset_height = 30;
@@ -530,17 +530,11 @@ namespace
 			color_bar_height);
 	}
 
-	// The controls of a row are below its heading.
+	// The controls of a row below the place are below its heading.
 	RectF hud_controls(const REAL row_top)
 	{
-		return RectF(content_left + card_padding, row_top + graphics_row_height - graphics_button_height, card_content_width,
-			graphics_button_height);
-	}
-
-	RectF navi_controls(const REAL row_top)
-	{
-		return RectF(content_left + card_padding, row_top + navi_row_height - navi_button_height, card_content_width,
-			navi_button_height);
+		return RectF(content_left + card_padding, row_top + hud_row_height - hud_button_height, card_content_width,
+			hud_button_height);
 	}
 
 	// The value and the button for the default are behind the slider.
@@ -640,9 +634,9 @@ namespace
 			/ (settings::highest_widget_brightness - settings::lowest_widget_brightness);
 	}
 
-	REAL navi_part(const int size)
+	REAL hud_size_part(const int size)
 	{
-		return static_cast<REAL>(size - settings::lowest_navi_size) / (settings::highest_navi_size - settings::lowest_navi_size);
+		return static_cast<REAL>(size - settings::lowest_hud_size) / (settings::highest_hud_size - settings::lowest_hud_size);
 	}
 
 	REAL widget_part(const int size)
@@ -907,7 +901,8 @@ namespace
 			{
 				return;
 			}
-			add_buttons(control_hud_visibility_first, hud_controls(hud_visibility_top).Y, settings::widget_visibility_count);
+			add_buttons(control_hud_visibility_first, hud_visibility_top + graphics_row_height - graphics_button_height,
+				settings::widget_visibility_count);
 			for (control &item : controls)
 			{
 				if (is_hud_visibility(item.id) && item.id > control_hud_visibility_first + static_cast<int>(settings::widget_visibility::on))
@@ -926,19 +921,20 @@ namespace
 			}
 			if (is_navi_active())
 			{
-				add_buttons(control_navi_view_default, navi_controls(navi_view_top).Y, 2, true, navi_button_height);
-				add_buttons(control_navi_format_first, navi_controls(navi_format_top).Y, settings::navi_format_count, true,
-					navi_button_height);
-				add_buttons(control_navi_length_first, navi_controls(navi_length_top).Y, settings::navi_length_count,
-					current_state.options.navi.format != settings::navi_format::square, navi_button_height);
-				add_default_slider(control_navi_size_slider, control_navi_size_default, navi_controls(navi_size_top));
-				add_default_slider(control_navi_background_slider, control_navi_background_default, navi_controls(navi_background_top));
+				add_buttons(control_navi_view_default, hud_controls(navi_view_top).Y, 2, true, hud_button_height);
+				add_buttons(control_navi_format_first, hud_controls(navi_format_top).Y, settings::navi_format_count, true,
+					hud_button_height);
+				add_buttons(control_navi_length_first, hud_controls(navi_length_top).Y, settings::navi_length_count,
+					current_state.options.navi.format != settings::navi_format::square, hud_button_height);
+				add_default_slider(control_navi_size_slider, control_navi_size_default, hud_controls(navi_size_top));
+				add_default_slider(control_navi_background_slider, control_navi_background_default, hud_controls(navi_background_top));
 				return;
 			}
 			add_default_slider(control_hud_background_slider, control_hud_background_default, hud_controls(hud_background_top));
 			add_default_slider(control_hud_brightness_slider, control_hud_brightness_default, hud_controls(hud_brightness_top));
-			add_buttons(control_hud_separate, hud_controls(hud_style_top).Y, 2);
-			add_buttons(control_hud_designer, hud_controls(hud_design_top).Y, 1);
+			add_default_slider(control_hud_size_slider, control_hud_size_default, hud_controls(hud_size_top));
+			add_buttons(control_hud_separate, hud_controls(hud_style_top).Y, 2, true, hud_button_height);
+			add_buttons(control_hud_designer, hud_controls(hud_design_top).Y, 1, true, hud_button_height);
 		}
 		else if (active_category == category::light)
 		{
@@ -1221,8 +1217,7 @@ namespace
 		draw_notice(graphics, localized(text_id::graphics_the_widget_can_be_moved_with_the_mouse), hud_notice_top);
 	}
 
-	void draw_background_slider(Graphics &graphics, const int id, const REAL top, const RectF &bar, const int background,
-		const REAL label_gap = zoom_label_gap)
+	void draw_background_slider(Graphics &graphics, const int id, const REAL top, const int background)
 	{
 		std::vector<slider_label> labels;
 		for (int value = 0; value <= settings::highest_widget_background; value += 25)
@@ -1230,13 +1225,25 @@ namespace
 			labels.push_back({static_cast<REAL>(value) / settings::highest_widget_background, std::to_wstring(value)});
 		}
 		draw_hud_heading(top, localized(text_id::graphics_background_transparency));
-		draw_labeled_slider(graphics, id, bar, static_cast<REAL>(background) / settings::highest_widget_background, labels,
-			std::to_wstring(background) + L" %", label_gap);
+		draw_labeled_slider(graphics, id, hud_bar(hud_controls(top)), static_cast<REAL>(background) / settings::highest_widget_background,
+			labels, std::to_wstring(background) + L" %", hud_label_gap);
+	}
+
+	void draw_size_slider(Graphics &graphics, const int id, const REAL top, const int size)
+	{
+		std::vector<slider_label> labels;
+		for (int value = settings::lowest_hud_size; value <= settings::highest_hud_size; value += 25)
+		{
+			labels.push_back({hud_size_part(value), std::to_wstring(value)});
+		}
+		draw_hud_heading(top, localized(text_id::graphics_size));
+		draw_labeled_slider(graphics, id, hud_bar(hud_controls(top)), hud_size_part(size), labels, std::to_wstring(size) + L" %",
+			hud_label_gap);
 	}
 
 	void draw_navi(Graphics &graphics)
 	{
-		const RectF card(content_left, hud_top, content_width, navi_card_height);
+		const RectF card(content_left, hud_top, content_width, hud_card_height);
 		if (!draw_card(graphics, card, localized(text_id::graphics_navi_label), localized(text_id::graphics_shows_the_map_while_driving),
 				current_state.navi_supported, localized(text_id::graphics_the_navi_widget_is_not_supported_in_this)))
 		{
@@ -1246,17 +1253,8 @@ namespace
 		draw_hud_heading(navi_view_top, localized(text_id::graphics_field_of_view));
 		draw_hud_heading(navi_format_top, localized(text_id::graphics_format));
 		draw_hud_heading(navi_length_top, localized(text_id::graphics_length));
-		draw_hud_heading(navi_size_top, localized(text_id::graphics_size));
-		std::vector<slider_label> labels;
-		for (int size = settings::lowest_navi_size; size <= settings::highest_navi_size; size += 25)
-		{
-			labels.push_back({navi_part(size), std::to_wstring(size)});
-		}
-		const int size = current_state.options.navi.size;
-		draw_labeled_slider(graphics, control_navi_size_slider, hud_bar(navi_controls(navi_size_top)), navi_part(size),
-			labels, std::to_wstring(size) + L" %", navi_label_gap);
-		draw_background_slider(graphics, control_navi_background_slider, navi_background_top,
-			hud_bar(navi_controls(navi_background_top)), current_state.options.navi.background, navi_label_gap);
+		draw_size_slider(graphics, control_navi_size_slider, navi_size_top, current_state.options.navi.size);
+		draw_background_slider(graphics, control_navi_background_slider, navi_background_top, current_state.options.navi.background);
 	}
 
 	void draw_hud(Graphics &graphics)
@@ -1274,8 +1272,8 @@ namespace
 			return;
 		}
 		draw_hud_place_rows(graphics);
-		draw_background_slider(graphics, control_hud_background_slider, hud_background_top, hud_bar(hud_controls(hud_background_top)),
-			shown_widget().background);
+		draw_background_slider(graphics, control_hud_background_slider, hud_background_top, shown_widget().background);
+		draw_size_slider(graphics, control_hud_size_slider, hud_size_top, shown_widget().size);
 		draw_hud_heading(hud_brightness_top, localized(text_id::graphics_brightness_of_text_and_symbols));
 		draw_hud_heading(hud_style_top, localized(text_id::graphics_background_style));
 		draw_hud_heading(hud_design_top, localized(text_id::graphics_content_and_order));
@@ -1286,7 +1284,7 @@ namespace
 		}
 		const int brightness = shown_widget().brightness;
 		draw_labeled_slider(graphics, control_hud_brightness_slider, hud_bar(hud_controls(hud_brightness_top)), brightness_part(brightness), labels,
-			std::to_wstring(brightness) + L" %");
+			std::to_wstring(brightness) + L" %", hud_label_gap);
 	}
 
 	void draw_mirrors(Graphics &graphics)
@@ -2050,6 +2048,10 @@ namespace
 			draw_button(graphics, item, localized(text_id::common_default),
 				shown_widget().brightness == settings::widget_options().brightness);
 			break;
+		case control_hud_size_default:
+			draw_button(graphics, item, localized(text_id::common_default),
+				shown_widget().size == settings::widget_options().size);
+			break;
 		case control_hud_separate:
 			draw_button(graphics, item, localized(text_id::common_default), !shown_widget().continuous);
 			break;
@@ -2369,13 +2371,25 @@ namespace
 		change_hud(options);
 	}
 
-	// Rounds to the next step of the slider.
+	// The next step of the slider.
+	int hud_size_step_at(const double size)
+	{
+		const int selected = static_cast<int>(std::lround(size / settings::hud_size_step)) * settings::hud_size_step;
+		return (std::max)(settings::lowest_hud_size, (std::min)(selected, settings::highest_hud_size));
+	}
+
 	void select_navi_size(const double size)
 	{
-		const int selected = static_cast<int>(std::lround(size / settings::navi_size_step)) * settings::navi_size_step;
 		settings::navi_options options = current_state.options.navi;
-		options.size = (std::max)(settings::lowest_navi_size, (std::min)(selected, settings::highest_navi_size));
+		options.size = hud_size_step_at(size);
 		change_navi(options);
+	}
+
+	void select_hud_size(const double size)
+	{
+		settings::widget_options options = shown_widget();
+		options.size = hud_size_step_at(size);
+		change_hud(options);
 	}
 
 	// Rounds to the next step of the slider.
@@ -2413,12 +2427,12 @@ namespace
 	{
 		if (is_navi_active())
 		{
-			const bool size = navi_controls(navi_size_top).Contains(x, y);
+			const bool size = hud_controls(navi_size_top).Contains(x, y);
 			const int steps = current_state.navi_supported && pressed_control == control_none
-				&& (size || navi_controls(navi_background_top).Contains(x, y)) ? wheel_steps(delta) : 0;
+				&& (size || hud_controls(navi_background_top).Contains(x, y)) ? wheel_steps(delta) : 0;
 			if (steps != 0 && size)
 			{
-				select_navi_size(current_state.options.navi.size + steps * settings::navi_size_step);
+				select_navi_size(current_state.options.navi.size + steps * settings::hud_size_step);
 			}
 			else if (steps != 0)
 			{
@@ -2427,8 +2441,9 @@ namespace
 			return;
 		}
 		const bool background = hud_controls(hud_background_top).Contains(x, y);
+		const bool size = hud_controls(hud_size_top).Contains(x, y);
 		if (current_state.widget_failed || pressed_control != control_none
-			|| (!background && !hud_controls(hud_brightness_top).Contains(x, y)))
+			|| (!background && !size && !hud_controls(hud_brightness_top).Contains(x, y)))
 		{
 			return;
 		}
@@ -2436,6 +2451,10 @@ namespace
 		if (steps != 0 && background)
 		{
 			select_hud_background(shown_widget().background + steps * settings::widget_background_step);
+		}
+		else if (steps != 0 && size)
+		{
+			select_hud_size(shown_widget().size + steps * settings::hud_size_step);
 		}
 		else if (steps != 0)
 		{
@@ -2576,6 +2595,9 @@ namespace
 			break;
 		case control_hud_brightness_default:
 			select_hud_brightness(settings::widget_options().brightness);
+			break;
+		case control_hud_size_default:
+			select_hud_size(settings::widget_options().size);
 			break;
 		case control_navi_view_default:
 		case control_navi_view_improved:
@@ -2744,16 +2766,18 @@ namespace
 				* (settings::highest_widget_brightness - settings::lowest_widget_brightness));
 			return true;
 		}
-		if (id == control_navi_size_slider)
+		if (id == control_navi_size_slider || id == control_hud_size_slider)
 		{
-			const RectF bar = hud_bar(navi_controls(navi_size_top));
-			select_navi_size(settings::lowest_navi_size + (GET_X_LPARAM(position) / scale - bar.X) / bar.Width
-				* (settings::highest_navi_size - settings::lowest_navi_size));
+			const bool navi = id == control_navi_size_slider;
+			const RectF bar = hud_bar(hud_controls(navi ? navi_size_top : hud_size_top));
+			const double size = settings::lowest_hud_size + (GET_X_LPARAM(position) / scale - bar.X) / bar.Width
+				* (settings::highest_hud_size - settings::lowest_hud_size);
+			navi ? select_navi_size(size) : select_hud_size(size);
 			return true;
 		}
 		if (id == control_navi_background_slider)
 		{
-			const RectF bar = hud_bar(navi_controls(navi_background_top));
+			const RectF bar = hud_bar(hud_controls(navi_background_top));
 			select_navi_background((GET_X_LPARAM(position) / scale - bar.X) / bar.Width * settings::highest_widget_background);
 			return true;
 		}

@@ -92,7 +92,7 @@ American Truck Simulator, mit LKW, Bussen und Autos, mit Verbrennungsmotor und m
   - Ein Designer für Inhalt und Reihenfolge per Drag-and-drop.
   - 28 Einträge, zum Beispiel Uhrzeit, Echtzeit, Pausen, Geschwindigkeit, Tempolimit, Gang, Retarder, Tank oder Batterie, Licht, Ziel, Ankunft,
     Fracht, Fahrgäste, Auftragserlös und Schaden.
-  - Einstellbar sind Position, Helligkeit, Hintergrundtransparenz und Hintergrundart.
+  - Einstellbar sind Position, Größe, Helligkeit, Hintergrundtransparenz und Hintergrundart.
   - Jedes Widget kann nur innen oder nur außen angezeigt werden.
 - **Navi-Widget**
   - Zeigt die Karte des Navis während der Fahrt.

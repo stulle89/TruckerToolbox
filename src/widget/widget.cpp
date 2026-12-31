@@ -47,6 +47,8 @@ namespace
 	{
 		layout content;
 		float scale = 0;
+		// In percent. The frame and the distance from the edge of the screen do not depend on it.
+		int size = 0;
 		int background = -1;
 		int brightness = -1;
 		bool continuous = false;
@@ -134,6 +136,12 @@ namespace
 		{
 			game_window = foreground;
 		}
+	}
+
+	// The pixels for each unit of the entries.
+	float content_scale(const drawing &shown)
+	{
+		return shown.scale * shown.size / 100;
 	}
 
 	bool read_screen(RECT &result)
@@ -391,7 +399,7 @@ namespace
 		// Windows gives the mouse to the game where a window is fully transparent.
 		item.surface.clear(item.drawn.movable ? 0x01000000 : 0);
 		const float space = item.drawn.framed ? static_cast<float>(number_space(scale)) : 0;
-		draw(target, item.drawn.content, *loaded, space + frame_margin * scale, frame_margin * scale, scale,
+		draw(target, item.drawn.content, *loaded, space + frame_margin * scale, frame_margin * scale, content_scale(item.drawn),
 			item.drawn.background / 100.0f, item.drawn.brightness / 100.0f, item.drawn.continuous);
 		if (item.drawn.framed)
 		{
@@ -490,7 +498,7 @@ namespace
 			if (position.place != settings::widget_place::free && is_lower(position.place) == is_lower(place)
 				&& item.window && IsWindowVisible(item.window))
 			{
-				height = (std::max)(height, item.drawn.content.height);
+				height = (std::max)(height, item.drawn.content.height * item.drawn.size / 100);
 			}
 		}
 		return static_cast<LONG>(std::lround((height + gap) * scale));
@@ -592,9 +600,10 @@ namespace
 		item.drawn_language = language;
 
 		drawing next;
-		next.content = arrange(options.items, values, *loaded, language, available_width(screen_size),
+		next.content = arrange(options.items, values, *loaded, language, available_width(screen_size, options.size),
 			alignment_of(options.position));
 		next.scale = scale;
+		next.size = options.size;
 		next.background = options.background;
 		next.brightness = options.brightness;
 		next.continuous = options.continuous;
@@ -606,10 +615,10 @@ namespace
 			item.drawn = drawing();
 			return;
 		}
-		const SIZE size{static_cast<LONG>(std::ceil((next.content.width + 2 * frame_margin) * scale)),
-			static_cast<LONG>(std::ceil((next.content.height + 2 * frame_margin) * scale))};
+		const SIZE size{static_cast<LONG>(std::ceil(next.content.width * content_scale(next) + 2 * frame_margin * scale)),
+			static_cast<LONG>(std::ceil(next.content.height * content_scale(next) + 2 * frame_margin * scale))};
 		const bool redraw = !visible || !(next.content == item.drawn.content) || next.scale != item.drawn.scale
-			|| next.background != item.drawn.background || next.brightness != item.drawn.brightness
+			|| next.size != item.drawn.size || next.background != item.drawn.background || next.brightness != item.drawn.brightness
 			|| next.continuous != item.drawn.continuous || next.movable != item.drawn.movable
 			|| next.framed != item.drawn.framed;
 		RECT current{};
@@ -721,9 +730,9 @@ namespace widget
 		return (std::min)(screen.cy / screen_height, screen.cx / screen_width);
 	}
 
-	float available_width(const SIZE &screen)
+	float available_width(const SIZE &screen, const int size)
 	{
-		return screen.cx / scale_for(screen) - 2 * screen_margin;
+		return (screen.cx / scale_for(screen) - 2 * screen_margin) * 100 / size;
 	}
 
 	bool take_positions(std::array<settings::widget_options, settings::widget_count> &options, settings::navi_options &navi)

@@ -110,16 +110,23 @@ namespace
 		const wchar_t *place;
 		const wchar_t *background;
 		const wchar_t *brightness;
+		const wchar_t *size;
 		const wchar_t *style;
 		const wchar_t *items;
 	};
 	const widget_entry_names widget_entries[settings::widget_count] = {
-		{L"Widget", L"WidgetPosition", L"WidgetBackground", L"WidgetBrightness", L"WidgetBackgroundStyle", L"WidgetItems"},
-		{L"Widget2", L"Widget2Position", L"Widget2Background", L"Widget2Brightness", L"Widget2BackgroundStyle", L"Widget2Items"},
-		{L"Widget3", L"Widget3Position", L"Widget3Background", L"Widget3Brightness", L"Widget3BackgroundStyle", L"Widget3Items"},
-		{L"Widget4", L"Widget4Position", L"Widget4Background", L"Widget4Brightness", L"Widget4BackgroundStyle", L"Widget4Items"},
-		{L"Widget5", L"Widget5Position", L"Widget5Background", L"Widget5Brightness", L"Widget5BackgroundStyle", L"Widget5Items"},
-		{L"Widget6", L"Widget6Position", L"Widget6Background", L"Widget6Brightness", L"Widget6BackgroundStyle", L"Widget6Items"}};
+		{L"Widget", L"WidgetPosition", L"WidgetBackground", L"WidgetBrightness", L"WidgetSize", L"WidgetBackgroundStyle",
+			L"WidgetItems"},
+		{L"Widget2", L"Widget2Position", L"Widget2Background", L"Widget2Brightness", L"Widget2Size", L"Widget2BackgroundStyle",
+			L"Widget2Items"},
+		{L"Widget3", L"Widget3Position", L"Widget3Background", L"Widget3Brightness", L"Widget3Size", L"Widget3BackgroundStyle",
+			L"Widget3Items"},
+		{L"Widget4", L"Widget4Position", L"Widget4Background", L"Widget4Brightness", L"Widget4Size", L"Widget4BackgroundStyle",
+			L"Widget4Items"},
+		{L"Widget5", L"Widget5Position", L"Widget5Background", L"Widget5Brightness", L"Widget5Size", L"Widget5BackgroundStyle",
+			L"Widget5Items"},
+		{L"Widget6", L"Widget6Position", L"Widget6Background", L"Widget6Brightness", L"Widget6Size", L"Widget6BackgroundStyle",
+			L"Widget6Items"}};
 	const wchar_t *const navi_visibility_entry = L"NaviWidget";
 	const wchar_t *const navi_place_entry = L"NaviWidgetPosition";
 	const wchar_t *const navi_view_entry = L"NaviWidgetFov";
@@ -1086,9 +1093,9 @@ namespace
 		return false;
 	}
 
-	bool parse_navi_size(const std::wstring &text, int &result)
+	bool parse_hud_size(const std::wstring &text, int &result)
 	{
-		return parse_percent(text, settings::lowest_navi_size, settings::highest_navi_size, settings::navi_size_step, result);
+		return parse_percent(text, settings::lowest_hud_size, settings::highest_hud_size, settings::hud_size_step, result);
 	}
 
 	bool parse_widget_style(const std::wstring &text, bool &result)
@@ -1349,6 +1356,7 @@ namespace
 				{names.place, widget_position_text(widget.position)},
 				{names.background, percent_text(widget.background)},
 				{names.brightness, percent_text(widget.brightness)},
+				{names.size, percent_text(widget.size)},
 				{names.style, widget.continuous ? continuous_text : default_text},
 				{names.items, widget_items_text(widget.items)}});
 		}
@@ -1499,7 +1507,7 @@ namespace settings
 	{
 		return first.visibility == second.visibility && first.position == second.position
 			&& first.background == second.background && first.brightness == second.brightness
-			&& first.continuous == second.continuous && first.items == second.items;
+			&& first.size == second.size && first.continuous == second.continuous && first.items == second.items;
 	}
 
 	bool operator!=(const widget_options &first, const widget_options &second)
@@ -1822,6 +1830,7 @@ namespace settings
 			read(names.style, parse_widget_style, widget.continuous);
 			read(names.background, parse_widget_background, widget.background);
 			read(names.brightness, parse_widget_brightness, widget.brightness);
+			read(names.size, parse_hud_size, widget.size);
 			read(names.items, parse_widget_items, widget.items);
 		}
 		read(navi_visibility_entry, parse_widget_visibility, result.navi.visibility);
@@ -1829,7 +1838,7 @@ namespace settings
 		read(navi_view_entry, parse_navigation, result.navi.improved);
 		read(navi_format_entry, parse_navi_format, result.navi.format);
 		read(navi_length_entry, parse_navi_length, result.navi.length);
-		read(navi_size_entry, parse_navi_size, result.navi.size);
+		read(navi_size_entry, parse_hud_size, result.navi.size);
 		read(navi_background_entry, parse_widget_background, result.navi.background);
 		read(no_damage_entry, parse_switch, result.no_damage);
 		read(no_wear_entry, parse_switch, result.no_wear);

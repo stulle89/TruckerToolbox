@@ -166,7 +166,11 @@ if(NOT "\n${DEFAULTS_TEXT}\n" MATCHES "[\r\n]WidgetBrightness[ \t]*=[ \t]*([2-9]
 endif()
 set(DEFAULT_WidgetBrightness "${CMAKE_MATCH_1}")
 
-# The size of the navi widget is 50% to 200% in steps of 5.
+# The size of the widgets and of the navi widget is 50% to 200% in steps of 5.
+if(NOT "\n${DEFAULTS_TEXT}\n" MATCHES "[\r\n]WidgetSize[ \t]*=[ \t]*([5-9][05]|1[0-9][05]|200)%[ \t]*[\r\n]")
+    message(FATAL_ERROR "defaults.txt must contain WidgetSize with a value from 50% to 200% in steps of 5.")
+endif()
+set(DEFAULT_WidgetSize "${CMAKE_MATCH_1}")
 if(NOT "\n${DEFAULTS_TEXT}\n" MATCHES "[\r\n]NaviWidgetSize[ \t]*=[ \t]*([5-9][05]|1[0-9][05]|200)%[ \t]*[\r\n]")
     message(FATAL_ERROR "defaults.txt must contain NaviWidgetSize with a value from 50% to 200% in steps of 5.")
 endif()

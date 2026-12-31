@@ -60,7 +60,7 @@ namespace widget
 	// The values of the last frame.
 	const data &last_values();
 
-	// The pixels for each unit of the user interface, and the units that the widget can be wide.
+	// The pixels for each unit of the user interface, and the units that a widget with this size in percent can be wide.
 	float scale_for(const SIZE &screen);
-	float available_width(const SIZE &screen);
+	float available_width(const SIZE &screen, int size);
 }

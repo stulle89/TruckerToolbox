@@ -13,14 +13,14 @@ The menu is available in nine languages: :gb: English, :de: German, :fr: French,
 > repository.** Do not install a `TruckerToolbox.dll` from any other source.
 
 > [!NOTE]
-> **The full source code is in this repository.** The DLL of a release is [built from it by GitHub](../../actions). You can check it
-> and [build the DLL yourself](#build-it-yourself). To check that a downloaded DLL really comes from this build, use the
-> [GitHub CLI](https://cli.github.com): `gh attestation verify TruckerToolbox.dll -R stulle89/TruckerToolbox`.
+> **The full source code is in this repository.** GitHub [builds the DLL](../../actions) of each release directly from it.
+> If you got the DLL from anywhere else, [check your file](#check-your-file) before you install it. You can also
+> [build the DLL yourself](#build-it-yourself).
 
 <br>
 
 Do you have a question or an idea, or did you find a bug?
-[Write me on Reddit](https://www.reddit.com/user/stullepulle/).
+[Open an issue](../../issues) or [write me on Reddit](https://www.reddit.com/user/stullepulle/).
 
 <br>
 
@@ -163,6 +163,24 @@ to use. The installed version is shown at the bottom right of the menu.
 
 Trucker Toolbox never modifies your savegame files or the files of the game, so there is nothing to restore.
 Progress that you made while using it, such as money and XP, is saved by the game as usual and is kept.
+
+<br>
+
+## Check your file
+
+This shows whether your `TruckerToolbox.dll` is really the official one. You do not need it if you downloaded the DLL
+from the [releases](../../releases) of this repository. It works for version 1.62.0 and later.
+
+Every file has a checksum, which is like a fingerprint: if two checksums are the same, the files are identical.
+
+1. Open PowerShell in the folder with the DLL and run `Get-FileHash TruckerToolbox.dll`.
+2. Open the [attestations](../../attestations), which are GitHub's proof of where the official DLLs come from. Select the
+   entry with the release date of your version. The checksum is at the bottom of its page, behind `sha256:`.
+3. Compare the two checksums. Upper and lower case do not matter. If they are different, delete the file and download the
+   DLL from the [latest release](../../releases/latest).
+
+If you use the [GitHub CLI](https://cli.github.com), you can run this command instead:
+`gh attestation verify TruckerToolbox.dll -R stulle89/TruckerToolbox`
 
 <br>
 

@@ -3743,6 +3743,9 @@ namespace game_memory
 			{
 				reinterpret_cast<void (*)(std::uint8_t *)>(read<std::uintptr_t>(source.vehicle_light_type + 0x08))(light);
 			}
+			// When the game quits, it deletes the light after the graphics are gone, and would crash when it releases the mask.
+			reinterpret_cast<void (*)(std::uint8_t *, std::uint32_t)>(
+				reinterpret_cast<std::uintptr_t>(source.assign_mask))(light + 0x13C, no_texture);
 			constexpr long user_mask = 0x1FFFFFF;
 			if ((InterlockedDecrement(reinterpret_cast<volatile long *>(light + 0x08)) & user_mask) == 0)
 			{
