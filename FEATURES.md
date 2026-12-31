@@ -100,9 +100,10 @@ Truck Simulator, with trucks, buses and cars, with a combustion engine or an ele
 - **Mirrors**
   - Field of view of the mirrors.
   - Size and position of the side mirrors on the screen.
+  - Parking camera for trucks and trailers, shown on the infotainment while reversing.
 - **Navigation in the vehicle**
   - Field of view and zoom.
-  - Colors for day and night, with a preset in the style of online maps.
+  - Colors for day and night, with a preset in the style of online maps and your own colors.
 - **Lights**
   - Headlights: range, brightness, color and beam angle.
   - Daytime running lights: color and brightness.

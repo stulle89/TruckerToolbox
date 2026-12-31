@@ -100,9 +100,10 @@ American Truck Simulator, mit LKW, Bussen und Autos, mit Verbrennungsmotor und m
 - **Spiegel**
   - Sichtfeld der Spiegel.
   - Größe und Position der Seitenspiegel auf dem Bildschirm.
+  - Rückfahrkamera für LKW und Auflieger, beim Rückwärtsfahren im Infotainment sichtbar.
 - **Navi im Fahrzeug**
   - Sichtfeld und Zoom.
-  - Farben für Tag und Nacht, mit einer Vorgabe im Stil von Online-Karten.
+  - Farben für Tag und Nacht, mit einer Vorgabe im Stil von Online-Karten und eigenen Farben.
 - **Leuchten**
   - Scheinwerfer: Reichweite, Helligkeit, Lichtfarbe und Lichtwinkel.
   - Tagfahrlicht: Farbe und Helligkeit.

@@ -1,0 +1,126 @@
+# Builds the DLL from the source code of this repository. After a merge into main, the DLL is attached to the draft of a release.
+#
+# This file is maintained in tools/release of the development repository. The script publish_source.ps1 copies it to
+# .github/workflows of the public one, so nothing runs in the private repository, where every minute counts.
+name: Build
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &paths
+      - 'src/**'
+      - 'CMakeLists.txt'
+      - 'version.txt'
+      - 'info.txt'
+      - 'defaults.txt'
+      - '.github/workflows/build.yml'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+env:
+  # The SDK of SCS Software. Its checksum changes with every new version, so both lines belong together.
+  SDK_ADDRESS: https://download.eurotrucksimulator2.com/scs_sdk_1_17.zip
+  SDK_SHA256: 9bf8e893b669ddc153fa9ca71aec465eed2efce933dff4e106ecac28ce8a35c0
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the SDK
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest $env:SDK_ADDRESS -OutFile sdk.zip -MaximumRetryCount 3 -RetryIntervalSec 5
+          $hash = (Get-FileHash sdk.zip -Algorithm SHA256).Hash
+          if ($hash -ne $env:SDK_SHA256) { throw "The SDK is not the expected version, its checksum is $hash." }
+          Expand-Archive sdk.zip -DestinationPath SDK
+
+      - name: Build
+        run: |
+          cmake -S . -B build -A x64
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-FileHash build/Release/TruckerToolbox.dll -Algorithm SHA256 | Format-List
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TruckerToolbox
+          path: build/Release/TruckerToolbox.dll
+          if-no-files-found: error
+          retention-days: 14
+
+  # Only this job can change something in the repository. It does not run any of the source code.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'stulle89/TruckerToolbox'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      attached: ${{ steps.draft.outputs.attached }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: version.txt
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: TruckerToolbox
+
+      - name: Attach the DLL to the draft of the release
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(head -n 1 version.txt | tr -d '[:space:]')
+          [[ "$version" =~ ^[0-9A-Za-z.+_-]+$ ]] || { echo "::error::version.txt contains no version."; exit 1; }
+          tag="v$version"
+          # Prints true, false or nothing if there is no release with this version.
+          draft=$(gh api "repos/$GH_REPO/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\") | .draft" | head -n 1)
+          if [[ "$draft" == false ]]; then
+            echo "::warning::$tag is already published, its DLL stays as it is."
+            exit 0
+          elif [[ "$draft" == true ]]; then
+            gh release edit "$tag" --target "$GITHUB_SHA"
+            gh release upload "$tag" TruckerToolbox.dll --clobber
+          else
+            gh release create "$tag" TruckerToolbox.dll --draft --target "$GITHUB_SHA" --title "Trucker Toolbox $version" --notes "The notes are added before the release is published."
+          fi
+          echo "attached=true" >> "$GITHUB_OUTPUT"
+
+  # GitHub signs that this DLL was built here from this commit. Everyone can check it with
+  # gh attestation verify TruckerToolbox.dll -R stulle89/TruckerToolbox
+  # It is a separate job, so the draft also exists if this fails.
+  provenance:
+    needs: release
+    if: needs.release.outputs.attached == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: TruckerToolbox
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: TruckerToolbox.dll

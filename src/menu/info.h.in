@@ -1,0 +1,7 @@
+#pragma once
+
+// Generated from info.txt.
+#define TRUCKERTOOLBOX_GAME_VERSION LR"info(@INFO_GameVersion@)info"
+#define TRUCKERTOOLBOX_AUTHOR LR"info(@INFO_Author@)info"
+#define TRUCKERTOOLBOX_TESTERS LR"info(@INFO_Testers@)info"
+#define TRUCKERTOOLBOX_WEBSITE LR"info(@INFO_Website@)info"
