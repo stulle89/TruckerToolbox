@@ -65,11 +65,15 @@ namespace
 	const wchar_t *const light_brightness_entry = L"HeadlightBrightness";
 	const wchar_t *const light_color_entry = L"HeadlightColor";
 	const wchar_t *const light_angle_entry = L"HeadlightAngle";
+	const wchar_t *const leveling_entry = L"HeadlightLeveling";
 	const wchar_t *const daytime_color_entry = L"DaytimeLightColor";
 	const wchar_t *const daytime_brightness_entry = L"DaytimeLightBrightness";
 	const wchar_t *const ambient_color_entry = L"AmbientLightColor";
 	const wchar_t *const ambient_brightness_entry = L"AmbientLightBrightness";
 	const wchar_t *const beacon_color_entry = L"BeaconColor";
+	const wchar_t *const matrix_entry = L"MatrixHighBeam";
+	const wchar_t *const matrix_only_led_entry = L"MatrixHighBeamOnlyLed";
+	const wchar_t *const matrix_brightness_entry = L"MatrixHighBeamBrightness";
 	const wchar_t *const cornering_entry = L"CorneringLights";
 	const wchar_t *const cornering_brightness_entry = L"CorneringLightBrightness";
 	const wchar_t *const cornering_width_entry = L"CorneringLightWidth";
@@ -1314,11 +1318,15 @@ namespace
 			{light_brightness_entry, light_factor_text(values.light_brightness)},
 			{light_color_entry, light_color_text(values.headlight_color)},
 			{light_angle_entry, light_angle_text(values.headlight_angle)},
+			{leveling_entry, switch_text(values.headlight_leveling)},
 			{daytime_color_entry, tint_text(values.daytime_color)},
 			{daytime_brightness_entry, daytime_brightness_text(values.daytime_light_brightness)},
 			{ambient_color_entry, tint_text(values.ambient_color)},
 			{ambient_brightness_entry, ambient_brightness_text(values.ambient_light_brightness)},
 			{beacon_color_entry, tint_text(values.beacon_color)},
+			{matrix_entry, switch_text(values.matrix_high_beam.enabled)},
+			{matrix_only_led_entry, switch_text(values.matrix_high_beam.only_led)},
+			{matrix_brightness_entry, light_factor_text(values.matrix_high_beam.brightness)},
 			{cornering_entry, switch_text(values.cornering_lights.enabled)},
 			{cornering_brightness_entry, percent_text(values.cornering_lights.brightness)},
 			{cornering_width_entry, std::to_wstring(values.cornering_lights.width)},
@@ -1526,6 +1534,11 @@ namespace settings
 		return !(first == second);
 	}
 
+	bool operator==(const matrix_options &first, const matrix_options &second)
+	{
+		return first.enabled == second.enabled && first.brightness == second.brightness && first.only_led == second.only_led;
+	}
+
 	bool operator==(const cornering_options &first, const cornering_options &second)
 	{
 		return first.enabled == second.enabled && first.brightness == second.brightness
@@ -1576,11 +1589,13 @@ namespace settings
 			&& first.night_map_colors == second.night_map_colors
 			&& first.light_range == second.light_range
 			&& first.light_brightness == second.light_brightness && first.headlight_color == second.headlight_color
-			&& first.headlight_angle == second.headlight_angle && first.daytime_color == second.daytime_color
+			&& first.headlight_angle == second.headlight_angle && first.headlight_leveling == second.headlight_leveling
+			&& first.daytime_color == second.daytime_color
 			&& first.daytime_light_brightness == second.daytime_light_brightness
 			&& first.ambient_color == second.ambient_color
 			&& first.ambient_light_brightness == second.ambient_light_brightness
 			&& first.beacon_color == second.beacon_color && first.cornering_lights == second.cornering_lights
+			&& first.matrix_high_beam == second.matrix_high_beam
 			&& first.barrier_dots == second.barrier_dots && first.barrier_color == second.barrier_color
 			&& first.map_overlay == second.map_overlay && first.open_road_blocks == second.open_road_blocks
 			&& first.open_toll_gates == second.open_toll_gates && first.rewards == second.rewards
@@ -1780,11 +1795,15 @@ namespace settings
 		read(light_brightness_entry, parse_light_factor, result.light_brightness);
 		read(light_color_entry, parse_light_color, result.headlight_color);
 		read(light_angle_entry, parse_light_angle, result.headlight_angle);
+		read(leveling_entry, parse_switch, result.headlight_leveling);
 		read(daytime_color_entry, parse_tint, result.daytime_color);
 		read(daytime_brightness_entry, parse_daytime_brightness, result.daytime_light_brightness);
 		read(ambient_color_entry, parse_tint, result.ambient_color);
 		read(ambient_brightness_entry, parse_ambient_brightness, result.ambient_light_brightness);
 		read(beacon_color_entry, parse_tint, result.beacon_color);
+		read(matrix_entry, parse_switch, result.matrix_high_beam.enabled);
+		read(matrix_only_led_entry, parse_switch, result.matrix_high_beam.only_led);
+		read(matrix_brightness_entry, parse_light_factor, result.matrix_high_beam.brightness);
 		read(cornering_entry, parse_switch, result.cornering_lights.enabled);
 		read(cornering_brightness_entry, parse_cornering_brightness, result.cornering_lights.brightness);
 		read(cornering_width_entry, parse_cornering_width, result.cornering_lights.width);

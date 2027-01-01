@@ -21,11 +21,14 @@
 #include "graphics/corneringlights.h"
 #include "graphics/daytimelights.h"
 #include "graphics/headlights.h"
+#include "graphics/leveling.h"
 #include "graphics/mapcolors.h"
 #include "graphics/mapzoom.h"
+#include "graphics/matrixlights.h"
 #include "graphics/mirrors.h"
 #include "graphics/mirrorwidgets.h"
 #include "graphics/reversingcamera.h"
+#include "graphics/sight.h"
 #include "graphics/navigation.h"
 #include "graphics/vegetation.h"
 #include "languages/languages.h"
@@ -57,6 +60,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -137,6 +141,7 @@ namespace
 	// milliseconds.
 	constexpr ULONGLONG engine_start_time = 5000;
 	ULONGLONG low_beam_lit_time = 0;
+	ULONGLONG headlight_tilt_time = 0;
 	menu::vehicle_data vehicle_data;
 	// In m/s, negative when driving backwards.
 	float vehicle_speed = menu::unknown;
@@ -1454,6 +1459,8 @@ namespace
 		result.ambient_lights = ambient_lights::current();
 		result.beacons_supported = beacons::is_supported();
 		result.beacons = beacons::current();
+		result.matrix_lights_supported = matrix_lights::is_supported();
+		result.matrix_lights = matrix_lights::current();
 		result.cornering_lights_supported = cornering_lights::is_supported();
 		result.cornering_lights = cornering_lights::current();
 		result.barriers_supported = barriers::is_supported();
@@ -1718,6 +1725,35 @@ namespace
 		}
 	}
 
+	// How far the headlights are tilted up in this frame, in degrees.
+	float headlight_tilt()
+	{
+		// Also prevents a jump after a long frame.
+		constexpr ULONGLONG longest_frame = 100;
+		const ULONGLONG time = GetTickCount64();
+		const float seconds = (std::min)(time - headlight_tilt_time, longest_frame) / 1000.0f;
+		headlight_tilt_time = time;
+		return leveling::update(current_settings.headlight_leveling, {truck_configured, low_beam_lit, electricity, engine_running,
+			game_paused, std::abs(vehicle_speed) * 3.6f}, seconds);
+	}
+
+	// Replaces the high beam by lights that do not dazzle other vehicles.
+	void update_matrix_lights(const float tilt)
+	{
+		// More exact than GetTickCount64, because the speed of other vehicles is calculated from it.
+		static std::chrono::steady_clock::time_point last_time;
+		const std::chrono::steady_clock::time_point time = std::chrono::steady_clock::now();
+		const float seconds = game_paused ? 0
+			: (std::min)(std::chrono::duration<float>(time - last_time).count(), matrix_lights::longest_frame);
+		last_time = time;
+		const walking::vehicle_place vehicle = current_vehicle_place();
+		if (!matrix_lights::update(current_settings.matrix_high_beam, {{vehicle.available, vehicle.x, vehicle.y, vehicle.z,
+			vehicle.heading, vehicle.pitch, {vehicle.driver_x, vehicle.driver_y, vehicle.driver_z}}, tilt, game_paused, seconds, leveling::is_moving()}))
+		{
+			game_log(SCS_LOG_TYPE_warning, "TruckerToolbox could not create the matrix high beam for this vehicle.");
+		}
+	}
+
 	// Selects the colors of the map for the day or for the night when the low beam goes on or off.
 	// In between, the other ones can be selected in the menu.
 	void select_map_mode()
@@ -1781,8 +1817,11 @@ namespace
 		update_low_beam();
 		select_map_mode();
 		map_colors::update(current_settings.used_map_colors());
-		headlights::update({current_settings.light_range, current_settings.light_brightness,
-			current_settings.headlight_color, current_settings.headlight_angle});
+		const float tilt = headlight_tilt();
+		headlights::update({current_settings.light_range, current_settings.light_brightness, current_settings.headlight_color,
+			current_settings.headlight_angle, tilt, matrix_lights::is_active(),
+			current_settings.matrix_high_beam.brightness});
+		update_matrix_lights(tilt);
 		if (!cornering_lights::update(current_settings.cornering_lights, {low_beam_lit, left_indicator, right_indicator,
 			widget::current_lamps().hazard, reverse_light, steering, std::abs(vehicle_speed) * 3.6f}))
 		{
@@ -1865,7 +1904,9 @@ namespace
 		map_zoom::shutdown();
 		map_colors::shutdown();
 		cornering_lights::shutdown();
+		matrix_lights::shutdown();
 		headlights::shutdown();
+		leveling::reset();
 		daytime_lights::shutdown();
 		ambient_lights::shutdown();
 		beacons::shutdown();
@@ -2134,6 +2175,27 @@ SCSAPI_RESULT scs_telemetry_init(const scs_u32_t version, const scs_telemetry_in
 		game_log(SCS_LOG_TYPE_warning, "TruckerToolbox memory: lights of the vehicle not found, the cornering lights are not available.");
 	}
 	cornering_lights::initialize(memory_addresses, cornering_lights_supported);
+	const bool matrix_lights_supported = cornering_lights_supported
+		&& (map_arrow_supported || game_memory::find_texture_addresses(GetModuleHandleW(nullptr), memory_addresses))
+		&& game_memory::find_matrix_light_addresses(GetModuleHandleW(nullptr), memory_addresses);
+	if (!matrix_lights_supported)
+	{
+		game_log(SCS_LOG_TYPE_warning, "TruckerToolbox memory: other vehicles or the beams not found, the matrix high beam is not available.");
+	}
+	const bool high_beam_reaction_supported = matrix_lights_supported
+		&& game_memory::is_high_beam_reaction_supported(GetModuleHandleW(nullptr));
+	if (matrix_lights_supported && !high_beam_reaction_supported)
+	{
+		game_log(SCS_LOG_TYPE_warning, "TruckerToolbox memory: reaction to the high beam not found, oncoming vehicles flash their headlights.");
+	}
+	matrix_lights::initialize(memory_addresses, matrix_lights_supported, high_beam_reaction_supported);
+	const bool sight_supported = matrix_lights_supported
+		&& game_memory::find_sight_addresses(GetModuleHandleW(nullptr), memory_addresses);
+	if (matrix_lights_supported && !sight_supported)
+	{
+		game_log(SCS_LOG_TYPE_warning, "TruckerToolbox memory: collision of the map not found, the matrix high beam also spares hidden vehicles.");
+	}
+	sight::initialize(memory_addresses, sight_supported);
 	const bool beacons_supported = ambient_lights_supported
 		&& game_memory::find_beacon_addresses(GetModuleHandleW(nullptr), memory_addresses);
 	if (!beacons_supported)

@@ -106,8 +106,15 @@ American Truck Simulator, mit LKW, Bussen und Autos, mit Verbrennungsmotor und m
   - Farben für Tag und Nacht, mit einer Vorgabe im Stil von Online-Karten und eigenen Farben.
 - **Leuchten**
   - Scheinwerfer: Reichweite, Helligkeit, Lichtfarbe und Lichtwinkel.
+  - Leuchtweitenregulierung: Die Scheinwerfer wippen beim ersten Einschalten im Stand einmal nach unten und oben. Das Matrix-Fernlicht geht erst danach an.
   - Tagfahrlicht: Farbe und Helligkeit.
   - Rundumleuchten: Farbe.
+- **Matrix-Fernlicht**
+  - Das Fernlicht ist so breit wie ein echtes und besteht aus 16 Segmenten. Segmente, die vorausfahrende oder entgegenkommende Fahrzeuge blenden würden, gehen aus, alle anderen bleiben an, außer schmalen Streifen dazwischen. Das gilt bis 200 m. Fahrzeuge, die hinter Hügeln, Gebäuden oder Mauern verdeckt sind, werden ignoriert. Nur wenn fast alle dunkel wären, geht das Fernlicht ganz aus. Der Gegenverkehr gibt keine Lichthupe.
+  - Ersetzt das automatische Fernlicht des Spiels. Dach- und Frontmontierungen leuchten nur am Modell.
+  - Die Helligkeit ist einstellbar, unabhängig von den übrigen Scheinwerfern.
+  - Nur bei LED-Licht oder bei allen Fahrzeugen.
+  - Im Konvoi oder Multiplayer deaktivieren, da andere Spieler das normale Fernlicht sehen.
 - **Abbiegelicht**
   - Beleuchtet beim Abbiegen den Bereich neben dem Fahrzeug.
   - Geht bei Blinker, Lenkung, Rückwärtsgang oder niedrigem Tempo an.

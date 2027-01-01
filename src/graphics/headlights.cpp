@@ -12,6 +12,8 @@ namespace
 	constexpr float halogen_color[] = {6.0f, 5.417f, 3.229f};
 	constexpr float xenon_color[] = {7.0f, 6.712f, 5.512f};
 	constexpr float led_color[] = {5.118f, 5.557f, 6.5f};
+	// Blue compared to red. It is 0.79 for xenon lights, 1 for the white lights of modern cars in ATS, and 1.27 for LED lights.
+	constexpr float lowest_led_blue = 0.9f;
 
 	constexpr int low_beam = 0;
 	constexpr int high_beam = 1;
@@ -23,6 +25,9 @@ namespace
 	const std::uint8_t *data_type = nullptr;
 	headlight_values original;
 	headlight_values written;
+	// The high beam with the selected options, also while it is replaced.
+	headlight_beam selected_high_beam;
+	game_memory::beam_masks masks;
 	headlights::state shown;
 
 	bool is_same(const headlight_values &first, const headlight_values &second)
@@ -52,6 +57,13 @@ namespace
 				}
 			}
 		}
+		for (const float pitch : values.pitch)
+		{
+			if (!is_between(pitch, -90, 90))
+			{
+				return false;
+			}
+		}
 		return values.beams[low_beam].range > 0 && values.beams[low_beam].angle > 0;
 	}
 
@@ -68,14 +80,25 @@ namespace
 		return 0.2126f * color[0] + 0.7152f * color[1] + 0.0722f * color[2];
 	}
 
+	bool is_led(const float *const color)
+	{
+		return color[2] > 0 && color[2] >= lowest_led_blue * color[0];
+	}
+
 	headlight_values apply(const headlights::options &selected)
 	{
 		headlight_values result = original;
+		for (float &pitch : result.pitch)
+		{
+			pitch += selected.tilt;
+		}
 		const float *const color = color_of(selected.color);
 		const float lowest_angle = static_cast<float>(settings::light_degrees(selected.angle));
 		for (headlight_beam &beam : result.beams)
 		{
-			beam.range *= selected.range / 10.0f;
+			const bool matrix = selected.only_low_beam && &beam == result.beams + high_beam;
+			beam.range *= matrix ? 1 : selected.range / 10.0f;
+			const float factor = (matrix ? selected.matrix_brightness : selected.brightness) / 10.0f;
 			beam.angle = beam.angle < lowest_angle ? lowest_angle : beam.angle;
 			for (int first = 0; first < game_memory::beam_color_parts; first += 3)
 			{
@@ -84,11 +107,28 @@ namespace
 				const float brightness = color ? luminance(parts) / luminance(color) : 1;
 				for (int index = 0; index < 3; ++index)
 				{
-					parts[index] = (color ? color[index] * brightness : parts[index]) * (selected.brightness / 10.0f);
+					parts[index] = (color ? color[index] * brightness : parts[index]) * factor;
 				}
 			}
 		}
+		selected_high_beam = result.beams[high_beam];
+		if (selected.only_low_beam)
+		{
+			for (int index = low_beam + 1; index < game_memory::beam_count; ++index)
+			{
+				result.beams[index] = result.beams[low_beam];
+			}
+		}
 		return result;
+	}
+
+	// The function for it is only known if the matrix high beam is supported.
+	void change_masks(const bool only_low_beam)
+	{
+		if (memory->assign_mask)
+		{
+			game_memory::change_beam_masks(*memory, data, data_type, only_low_beam, masks);
+		}
 	}
 
 	// Other vehicles can still use the data of the previous one.
@@ -97,6 +137,7 @@ namespace
 		if (data)
 		{
 			game_memory::restore_headlights(data, data_type, written, original);
+			change_masks(false);
 		}
 		data = nullptr;
 		shown = headlights::state();
@@ -108,7 +149,7 @@ namespace headlights
 	bool operator==(const state &first, const state &second)
 	{
 		return first.available == second.available && first.low_range == second.low_range
-			&& first.high_range == second.high_range && first.angle == second.angle;
+			&& first.high_range == second.high_range && first.angle == second.angle && first.led == second.led;
 	}
 
 	void initialize(const game_memory::addresses &source, const bool is_supported)
@@ -158,10 +199,17 @@ namespace headlights
 		{
 			written = target;
 		}
+		change_masks(selected.only_low_beam);
 		shown.available = true;
 		shown.low_range = static_cast<int>(std::lround(written.beams[low_beam].range));
-		shown.high_range = static_cast<int>(std::lround(written.beams[high_beam].range));
+		shown.high_range = static_cast<int>(std::lround(selected_high_beam.range));
 		shown.angle = static_cast<int>(std::lround(written.beams[low_beam].angle));
+		shown.led = is_led(written.beams[low_beam].colors);
+	}
+
+	const game_memory::headlight_beam *selected_high_beam_values()
+	{
+		return shown.available ? &selected_high_beam : nullptr;
 	}
 
 	const state &current()

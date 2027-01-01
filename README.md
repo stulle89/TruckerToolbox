@@ -69,7 +69,7 @@ These are only some of the functions. The [list of features](FEATURES.md) contai
 
 ### Lights
 
-<p align="center"><img src="images/light.png" alt="A road at night with the default and with improved headlights, a junction with and without cornering lights, and colored daytime running lights, ambient lighting and beacons" width="800"></p>
+<p align="center"><img src="images/light.png" alt="A road at night with the default and with improved headlights, the matrix high beam that leaves out an oncoming car and a car ahead, a junction with and without cornering lights, and colored daytime running lights, ambient lighting and beacons" width="800"></p>
 
 <p align="center"><img src="images/light_screenshot.jpg" alt="Screenshot of the game at night: the cornering light of a truck illuminates the road and the curb next to it" width="800"><br><sup>Example of the cornering lights</sup></p>
 
@@ -119,7 +119,7 @@ Click a picture to enlarge it.
 | :---: | :---: |
 | <img src="images/menu_info.png" alt="The Info tab of the menu with the values of a truck" width="400"> | <img src="images/menu_tuning.png" alt="The Tuning tab of the menu" width="400"> |
 | **Light** | **Cornering lights** |
-| <img src="images/menu_light.png" alt="The Light section of the Graphics tab with the headlights, daytime running lights and beacons" width="400"> | <img src="images/menu_cornering.png" alt="The cornering lights in the Light section of the Graphics tab" width="400"> |
+| <img src="images/menu_light.png" alt="The Light section of the Graphics tab with the headlights, headlight leveling, daytime running lights and beacons" width="400"> | <img src="images/menu_cornering.png" alt="The cornering lights in the Light section of the Graphics tab" width="400"> |
 | **Navigation** | **Traffic** |
 | <img src="images/menu_navigation.png" alt="The Navigation section of the Graphics tab" width="400"> | <img src="images/menu_traffic.png" alt="The Traffic section of the Gameplay tab" width="400"> |
 | **Passengers** | **Barriers** |
