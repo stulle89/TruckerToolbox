@@ -123,12 +123,16 @@ read_default_choice(HeadlightColor default settings::light_color::standard halog
     xenon settings::light_color::xenon led settings::light_color::led)
 read_default_choice(HeadlightAngle default settings::light_angle::standard wide settings::light_angle::wide
     extra-wide settings::light_angle::extra_wide)
+read_default_choice(HeadlightLeveling off false on true)
 read_default_choice(DaytimeLightBrightness default settings::daytime_brightness::standard
     off settings::daytime_brightness::off dimmed settings::daytime_brightness::dimmed
     full settings::daytime_brightness::full)
 read_default_choice(AmbientLightBrightness default settings::ambient_brightness::standard
     off settings::ambient_brightness::off dimmed settings::ambient_brightness::dimmed
     bright settings::ambient_brightness::bright)
+read_default_choice(MatrixHighBeam off false on true)
+read_default_choice(MatrixHighBeamOnlyLed off false on true)
+read_default_choice(MatrixHighBeamBrightness default 10 1.5x 15 2x 20 3x 30)
 read_default_choice(CorneringLights off false on true)
 read_default_choice(CorneringLightIndicators off false on true)
 read_default_choice(CorneringLightReverse off false on true)
@@ -371,13 +375,16 @@ add_library(TruckerToolbox SHARED
     src/graphics/corneringlights.cpp
     src/graphics/daytimelights.cpp
     src/graphics/headlights.cpp
+    src/graphics/leveling.cpp
     src/graphics/maparrow.cpp
     src/graphics/mapcolors.cpp
     src/graphics/mapzoom.cpp
+    src/graphics/matrixlights.cpp
     src/graphics/mirrors.cpp
     src/graphics/mirrorwidgets.cpp
     src/graphics/navigation.cpp
     src/graphics/reversingcamera.cpp
+    src/graphics/sight.cpp
     src/graphics/vegetation.cpp
     src/languages/languages.cpp
     src/menu/colorpicker.cpp

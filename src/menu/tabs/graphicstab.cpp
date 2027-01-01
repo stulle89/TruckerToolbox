@@ -39,8 +39,11 @@ namespace
 	constexpr REAL light_top = graphics_top + section_tab_height + section_tab_gap;
 	// The rows for the lights have their name on the left side of the buttons.
 	constexpr int headlight_rows = 4;
-	constexpr REAL headlight_card_height = 2 * card_padding + headlight_rows * color_row_height
-		+ (headlight_rows - 1) * color_row_gap + graphics_notice_gap + graphics_notice_height;
+	// The switch for the leveling is below them. The gap is as small as necessary, so that the three cards fit into the height of the menu.
+	constexpr REAL leveling_gap = 10;
+	constexpr REAL leveling_top = light_top + card_padding + headlight_rows * color_row_height
+		+ (headlight_rows - 1) * color_row_gap + leveling_gap;
+	constexpr REAL headlight_card_height = leveling_top + switch_height + card_padding - light_top;
 	// From one card to the next one, with its heading.
 	constexpr REAL light_card_gap = 18 + 22;
 	constexpr REAL daytime_top = light_top + headlight_card_height + light_card_gap;
@@ -81,8 +84,19 @@ namespace
 	constexpr REAL threshold_top = always_top + limit_row_height + cornering_row_gap;
 	constexpr REAL cornering_speed_top = threshold_top + limit_row_height + cornering_row_gap;
 	constexpr REAL activation_card_height = cornering_speed_top + limit_row_height + card_padding - activation_top;
+	// The card of the high beam: the two switches, the buttons for the range and the brightness, the segments that are on, and the notices.
+	constexpr REAL matrix_switch_top = light_top + card_padding;
+	constexpr REAL matrix_led_top = matrix_switch_top + switch_height + cornering_row_gap;
+	constexpr REAL matrix_brightness_top = matrix_led_top + switch_height + cornering_row_gap;
+	constexpr REAL matrix_display_top = matrix_brightness_top + color_row_height + cornering_row_gap;
+	constexpr REAL matrix_display_height = 24;
+	constexpr REAL matrix_notices_top = matrix_display_top + matrix_display_height + cornering_row_gap;
+	constexpr int matrix_notice_count = 3;
+	// The last notice has a second line.
+	constexpr REAL matrix_card_height = matrix_notices_top + (matrix_notice_count + 1) * graphics_notice_height + card_padding - light_top;
 	// The space of the largest cards. It is the same for all categories, so that the menu keeps its height.
-	constexpr REAL graphics_height = headlight_card_height + 2 * (light_card_gap + tint_card_height);
+	constexpr REAL graphics_height = beacon_top + beacon_card_height - graphics_top;
+	static_assert(light_top + matrix_card_height <= graphics_top + graphics_height);
 	// Hue and saturation.
 	constexpr settings::light_tint tint_swatches[] = {{true, 35, 45}, {true, 210, 35}, {true, 40, 100}, {true, 0, 100},
 		{true, 120, 100}, {true, 215, 100}, {true, 280, 100}};
@@ -204,6 +218,7 @@ namespace
 	enum class light_section
 	{
 		headlights,
+		high_beam,
 		cornering,
 		ambient
 	};
@@ -247,6 +262,17 @@ namespace
 	bool is_light_button(const int id)
 	{
 		return id >= control_light_range_first && id < control_tint_default;
+	}
+
+	// The buttons for the brightness of the matrix high beam.
+	bool is_matrix_button(const int id)
+	{
+		return id >= control_matrix_brightness_first && id < control_matrix_brightness_first + settings::light_factor_count;
+	}
+
+	int matrix_factor(const int id)
+	{
+		return settings::light_factors[id - control_matrix_brightness_first];
 	}
 
 	bool is_light_section(const int id)
@@ -674,6 +700,18 @@ namespace
 		return id == control_always_slider || id == control_threshold_slider || id == control_cornering_speed_slider;
 	}
 
+	// The buttons for the range or the brightness, on the right side of the name.
+	RectF matrix_row(const REAL top)
+	{
+		return RectF(content_left + card_padding + color_label_width, top, card_content_width - color_label_width, color_row_height);
+	}
+
+	RectF limit_slider_bar(const RectF &row)
+	{
+		return RectF(row.X + color_label_width, row.Y + limit_bar_top, row.Width - color_label_width - limit_value_width
+			- graphics_button_gap - limit_button_width, color_bar_height);
+	}
+
 	// The area in which the mouse wheel moves the slider.
 	RectF cornering_slider_row(const int id)
 	{
@@ -691,8 +729,7 @@ namespace
 	RectF cornering_slider_bar(const int id)
 	{
 		const RectF row = cornering_slider_row(id);
-		return is_limit_slider(id) ? RectF(row.X + color_label_width, row.Y + limit_bar_top, row.Width - color_label_width
-				- limit_value_width - graphics_button_gap - limit_button_width, color_bar_height)
+		return is_limit_slider(id) ? limit_slider_bar(row)
 			: RectF(row.X, row.Y, row.Width - limit_value_width, color_bar_height);
 	}
 
@@ -789,6 +826,15 @@ namespace
 	{
 		add_slider(slider, hud_bar(row));
 		controls.push_back({standard, RectF(row.GetRight() - widget_default_width, row.Y, widget_default_width, row.Height), true});
+	}
+
+	void add_matrix_controls()
+	{
+		controls.push_back({control_matrix_enabled,
+			RectF(content_left + card_padding, matrix_switch_top, card_content_width, switch_height), true});
+		controls.push_back({control_matrix_only_led,
+			RectF(content_left + card_padding, matrix_led_top, card_content_width, switch_height), true});
+		add_light_row(control_matrix_brightness_first, matrix_row(matrix_brightness_top), settings::light_factor_count);
 	}
 
 	void add_cornering_controls()
@@ -944,6 +990,10 @@ namespace
 				controls.push_back({control_light_section_first + index, RectF(content_left + index * (tab_width + category_gap),
 					graphics_label_top, tab_width, section_tab_height), true});
 			}
+			if (active_light == light_section::high_beam && current_state.matrix_lights.available)
+			{
+				add_matrix_controls();
+			}
 			if (active_light == light_section::cornering && current_state.cornering_lights.available)
 			{
 				add_cornering_controls();
@@ -954,6 +1004,8 @@ namespace
 				add_light_row(control_light_brightness_first, light_row(light_top, 1), settings::light_factor_count);
 				add_light_row(control_light_color_first, light_row(light_top, 2), settings::light_color_count);
 				add_light_row(control_light_angle_first, light_row(light_top, 3), settings::light_angle_count);
+				controls.push_back({control_headlight_leveling,
+					RectF(content_left + card_padding, leveling_top, card_content_width, switch_height), true});
 			}
 			for (const tint_target target : tint_targets)
 			{
@@ -1330,7 +1382,7 @@ namespace
 	{
 		const RectF card(content_left, light_top, content_width, headlight_card_height);
 		if (!draw_card(graphics, card, localized(text_id::graphics_headlights_label),
-				localized(text_id::graphics_applies_to_low_beam_high_beam_and_auxiliary),
+				localized(text_id::graphics_all_beams_also_of_vehicles_with_the_same),
 				current_state.headlights.available, current_state.headlights_supported ? missing_vehicle_text()
 					: localized(text_id::graphics_the_headlights_are_not_supported_in_this_game)))
 		{
@@ -1343,7 +1395,6 @@ namespace
 		draw_light_name(light_row(light_top, 2), localized(text_id::graphics_light_color));
 		draw_light_name(light_row(light_top, 3), localized(text_id::graphics_beam_angle),
 			std::to_wstring(light.angle) + L"\u00b0");
-		draw_card_notice(graphics, card, localized(text_id::graphics_other_vehicles_with_the_same_headlights_change_as));
 	}
 
 
@@ -1561,6 +1612,48 @@ namespace
 			preset_label_gap, limit_value_width);
 	}
 
+	// The segments of the high beam from left to right, as the driver sees them.
+	void draw_matrix_segments(Graphics &graphics, const RectF &area)
+	{
+		const matrix_lights::state &light = current_state.matrix_lights;
+		constexpr int count = matrix_lights::segment_count;
+		constexpr REAL gap = 4;
+		const REAL width = (area.Width - (count - 1) * gap) / count;
+		for (int index = 0; index < count; ++index)
+		{
+			const bool on = light.high_beam && light.segments[index];
+			fill_rounded(graphics, RectF(area.X + index * (width + gap), area.Y, width, area.Height), corner_radius,
+				on ? color_highlight : color_button);
+		}
+	}
+
+	void draw_matrix_lights(Graphics &graphics)
+	{
+		if (!draw_card(graphics, RectF(content_left, light_top, content_width, matrix_card_height),
+				localized(text_id::graphics_matrix_label), L"", current_state.matrix_lights.available,
+				current_state.matrix_lights_supported ? missing_vehicle_text()
+					: localized(text_id::graphics_the_matrix_high_beam_is_not_supported_in_this)))
+		{
+			return;
+		}
+		draw_light_name(matrix_row(matrix_brightness_top), localized(text_id::common_brightness));
+		const REAL left = content_left + card_padding;
+		draw_text(localized(text_id::graphics_segments_on), RectF(left, matrix_display_top, color_label_width, matrix_display_height),
+			14, color_text, true);
+		draw_matrix_segments(graphics, RectF(left + color_label_width, matrix_display_top, card_content_width - color_label_width,
+			matrix_display_height));
+		const text_id notices[matrix_notice_count] = {text_id::graphics_roof_and_front_lamps_only_glow_on_the_model,
+			text_id::graphics_replaces_the_automatic_high_beams,
+			text_id::graphics_turn_off_the_matrix_high_beam_in_a_convoy};
+		for (int index = 0; index < matrix_notice_count; ++index)
+		{
+			draw_notice(graphics, localized(notices[index]), matrix_notices_top + index * graphics_notice_height, false);
+		}
+		draw_text(localized(text_id::graphics_others_see_the_normal_high_beam), RectF(left, matrix_notices_top
+			+ matrix_notice_count * graphics_notice_height, card_content_width, graphics_notice_height), 12, color_muted, false,
+			DWRITE_TEXT_ALIGNMENT_CENTER);
+	}
+
 	void draw_cornering_lights(Graphics &graphics)
 	{
 		const RectF card(content_left, light_top, content_width, cornering_card_height);
@@ -1596,6 +1689,7 @@ namespace
 		static_assert(camera_top + camera_card_height <= result);
 		static_assert(beacon_top + beacon_card_height <= result);
 		static_assert(activation_top + activation_card_height <= result);
+		static_assert(light_top + matrix_card_height <= result);
 		return result;
 	}
 
@@ -1618,6 +1712,11 @@ namespace
 			if (active_light == light_section::ambient)
 			{
 				draw_ambient_lights(graphics);
+				break;
+			}
+			if (active_light == light_section::high_beam)
+			{
+				draw_matrix_lights(graphics);
 				break;
 			}
 			if (active_light == light_section::cornering)
@@ -1793,16 +1892,41 @@ namespace
 		graphics.DrawBezier(&beam, 1.0f, 2.6f, 1.6f, 3.2f, 1.8f, 4.8f, 1.8f, 7.4f);
 	}
 
+	// The symbol of the high beam with a gap in its beams.
+	void draw_matrix_light(Graphics &graphics)
+	{
+		Gdiplus::Pen pen(color_tile_symbol, 1.6f);
+		pen.SetLineJoin(Gdiplus::LineJoinRound);
+		Gdiplus::GraphicsPath lamp;
+		lamp.AddArc(-2.6f, -6.2f, 13.0f, 12.4f, 270, 180);
+		lamp.AddBezier(3.4f, 6.2f, 1.0f, 2.8f, 1.0f, -2.8f, 3.4f, -6.2f);
+		lamp.CloseFigure();
+		graphics.DrawPath(&pen, &lamp);
+		Gdiplus::Pen beam(color_highlight, 1.6f);
+		beam.SetLineCap(Gdiplus::LineCapRound, Gdiplus::LineCapRound, Gdiplus::DashCapRound);
+		for (const REAL height : {-5.4f, -1.8f, 1.8f, 5.4f})
+		{
+			const bool dark = height == -1.8f;
+			graphics.DrawLine(&beam, dark ? -3.6f : -10.0f, height, -1.6f, height);
+		}
+	}
+
 	void draw_light_section(Graphics &graphics, const control &item)
 	{
 		const auto section = static_cast<light_section>(item.id - control_light_section_first);
 		draw_symbol_tab(graphics, item, localized(section == light_section::ambient ? text_id::graphics_ambient_lighting
-			: section == light_section::cornering ? text_id::graphics_cornering_lights : text_id::graphics_lights),
+			: section == light_section::cornering ? text_id::graphics_cornering_lights
+			: section == light_section::high_beam ? text_id::graphics_high_beam : text_id::graphics_lights),
 			section == active_light, [&graphics, section]
 			{
 				if (section == light_section::headlights)
 				{
 					draw_headlight(graphics, color_tile_symbol, color_highlight);
+					return;
+				}
+				if (section == light_section::high_beam)
+				{
+					draw_matrix_light(graphics);
 					return;
 				}
 				if (section == light_section::cornering)
@@ -1945,6 +2069,28 @@ namespace
 		draw_button(graphics, item, names[index], index == static_cast<int>(options.headlight_angle));
 	}
 
+	void draw_named_switch(Graphics &graphics, const control &item, const bool on, const wchar_t *const name)
+	{
+		draw_switch(graphics, item, L"", on, color_selected, color_highlight);
+		RectF text = item.bounds;
+		text.Width -= switch_width;
+		draw_text(name, text, 14, color_text, true);
+	}
+
+	// The explanation is between the name and the switch.
+	void draw_explained_switch(Graphics &graphics, const control &item, const bool on, const wchar_t *const name,
+		const wchar_t *const details)
+	{
+		draw_switch(graphics, item, L"", on, color_selected, color_highlight);
+		RectF text = item.bounds;
+		text.Width -= switch_width + graphics_button_gap;
+		draw_text(name, text, 14, color_text, true);
+		const REAL name_width = std::ceil(measure_text(name, 14, true)) + graphics_button_gap;
+		text.X += name_width;
+		text.Width -= name_width;
+		draw_text(details, text, 12, color_muted);
+	}
+
 	void draw_cornering_switch(Graphics &graphics, const control &item)
 	{
 		draw_switch(graphics, item, L"", cornering_switch(item.id), color_selected, color_highlight);
@@ -1978,6 +2124,13 @@ namespace
 	{
 		switch (item.id)
 		{
+		case control_matrix_enabled:
+			draw_named_switch(graphics, item, current_state.options.matrix_high_beam.enabled, localized(text_id::graphics_matrix_switch));
+			break;
+		case control_matrix_only_led:
+			draw_named_switch(graphics, item, current_state.options.matrix_high_beam.only_led,
+				localized(text_id::graphics_only_with_led_lights));
+			break;
 		case control_always_default:
 			draw_button(graphics, item, localized(text_id::common_default),
 				current_state.options.cornering_lights.always_speed == settings::cornering_options().always_speed);
@@ -2014,6 +2167,10 @@ namespace
 		case control_camera_trailer:
 			draw_switch(graphics, item, localized(text_id::vehicle_trailer), current_state.options.reversing_camera_trailer,
 				color_selected, color_highlight);
+			break;
+		case control_headlight_leveling:
+			draw_explained_switch(graphics, item, current_state.options.headlight_leveling,
+				localized(text_id::graphics_headlight_leveling), localized(text_id::graphics_visual_effect_when_switched_on));
 			break;
 		case control_navigation_default:
 			draw_button(graphics, item, localized(text_id::common_default), !current_state.options.improved_navigation);
@@ -2131,6 +2288,12 @@ namespace
 			else if (is_map_color(item.id))
 			{
 				draw_color_button(graphics, map_picker_of(item.id), item);
+			}
+			else if (is_matrix_button(item.id))
+			{
+				const int factor = matrix_factor(item.id);
+				draw_button(graphics, item, factor_name(factor).c_str(),
+					factor == current_state.options.matrix_high_beam.brightness);
 			}
 			else if (is_light_button(item.id))
 			{
@@ -2613,6 +2776,16 @@ namespace
 		case control_navi_background_default:
 			select_navi_background(settings::navi_options().background);
 			break;
+		case control_matrix_enabled:
+			current_state.options.matrix_high_beam.enabled = !current_state.options.matrix_high_beam.enabled;
+			request_settings_change(current_state.options);
+			refresh();
+			break;
+		case control_matrix_only_led:
+			current_state.options.matrix_high_beam.only_led = !current_state.options.matrix_high_beam.only_led;
+			request_settings_change(current_state.options);
+			refresh();
+			break;
 		case control_always_default:
 			select_cornering_value(*find_cornering_slider(control_always_slider), settings::cornering_options().always_speed);
 			break;
@@ -2621,6 +2794,11 @@ namespace
 			break;
 		case control_cornering_speed_default:
 			select_cornering_value(*find_cornering_slider(control_cornering_speed_slider), settings::cornering_options().speed_limit);
+			break;
+		case control_headlight_leveling:
+			current_state.options.headlight_leveling = !current_state.options.headlight_leveling;
+			request_settings_change(current_state.options);
+			refresh();
 			break;
 		case control_hud_designer:
 			designer::open(menu::game(), menu::focus(), active_widget);
@@ -2661,6 +2839,12 @@ namespace
 			else if (is_map_color(id))
 			{
 				activate_color(map_picker_of(id), id);
+			}
+			else if (is_matrix_button(id))
+			{
+				current_state.options.matrix_high_beam.brightness = matrix_factor(id);
+				request_settings_change(current_state.options);
+				refresh();
 			}
 			else if (is_light_button(id))
 			{
@@ -2803,6 +2987,25 @@ namespace
 		return true;
 	}
 
+	bool has_tooltip(const int id)
+	{
+		return id == control_headlight_leveling;
+	}
+
+	// Below the row.
+	RectF tooltip_area(int)
+	{
+		return RectF(content_left, leveling_top + switch_height + 4, content_width, tooltip_height);
+	}
+
+	void draw_tooltip(Graphics &graphics)
+	{
+		const wchar_t *const lines[tooltip_lines] = {localized(text_id::graphics_the_headlights_move_when_switched_on),
+			localized(text_id::graphics_as_with_real_headlights_the_light_moves),
+			localized(text_id::graphics_only_at_standstill_after_the_ignition)};
+		draw_tooltip_box(graphics, tooltip_area(hovered_control), hovered_control, lines);
+	}
+
 	void initialize()
 	{
 		active_category = category::widget;
@@ -2830,6 +3033,9 @@ namespace menu_ui
 		result.activate = activate;
 		result.hold = hold;
 		result.scroll = scroll;
+		result.has_tooltip = has_tooltip;
+		result.tooltip_area = tooltip_area;
+		result.draw_tooltip = draw_tooltip;
 		result.close = designer::close;
 		result.update = designer::update;
 		result.initialize = initialize;

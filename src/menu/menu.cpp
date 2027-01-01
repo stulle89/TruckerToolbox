@@ -1402,6 +1402,8 @@ namespace menu
 			|| !(new_state.ambient_lights == current_state.ambient_lights)
 			|| new_state.beacons_supported != current_state.beacons_supported
 			|| !(new_state.beacons == current_state.beacons)
+			|| new_state.matrix_lights_supported != current_state.matrix_lights_supported
+			|| !(new_state.matrix_lights == current_state.matrix_lights)
 			|| new_state.cornering_lights_supported != current_state.cornering_lights_supported
 			|| !(new_state.cornering_lights == current_state.cornering_lights)
 			|| new_state.widget_failed != current_state.widget_failed

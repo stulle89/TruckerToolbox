@@ -106,8 +106,15 @@ Truck Simulator, with trucks, buses and cars, with a combustion engine or an ele
   - Colors for day and night, with a preset in the style of online maps and your own colors.
 - **Lights**
   - Headlights: range, brightness, color and beam angle.
+  - Headlight leveling: the headlights move down and up once when they are switched on at standstill. The matrix high beam comes on afterwards.
   - Daytime running lights: color and brightness.
   - Beacons: color.
+- **Matrix high beam**
+  - The high beam is as wide as a real one and consists of 16 segments. The ones that would dazzle vehicles ahead or oncoming go out, all others stay on, except for thin stripes between them. This applies up to 200 m. Vehicles hidden behind hills, buildings or walls are ignored. Only if almost all of them would be dark, the whole high beam goes out. Oncoming vehicles do not flash their headlights.
+  - Replaces the automatic high beams of the game. Roof and front lights only glow on the model.
+  - Adjustable brightness, independent of the other headlights.
+  - Only for LED lights, or for all vehicles.
+  - Turn it off in a convoy or multiplayer, because other players see the normal high beam.
 - **Cornering lights**
   - Light up the area beside the vehicle when you turn.
   - Activated by the turn signals, the steering, the reverse gear or a low speed.

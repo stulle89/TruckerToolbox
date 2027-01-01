@@ -93,7 +93,7 @@ namespace menu_ui
 	constexpr int tint_swatch_count = 7;
 	constexpr int beacon_swatch_count = 6;
 	static_assert(beacon_swatch_count <= tint_swatch_count);
-	constexpr int light_section_count = 3;
+	constexpr int light_section_count = 4;
 	constexpr int map_swatch_count = 7;
 	// The road, the route with its arrows, the arrow of the vehicle, the areas and the background.
 	constexpr int map_part_count = 5;
@@ -224,6 +224,7 @@ namespace menu_ui
 		control_barrier_color_first,
 		control_map_mode_menu = control_barrier_color_first + control_map_second_first - control_map_default,
 		control_map_mode_overlay,
+		control_headlight_leveling,
 		control_light_section_first,
 		control_cornering_enabled = control_light_section_first + light_section_count,
 		control_cornering_indicators,
@@ -238,7 +239,10 @@ namespace menu_ui
 		control_threshold_default,
 		control_cornering_speed_slider,
 		control_cornering_speed_default,
-		control_category_first,
+		control_matrix_enabled,
+		control_matrix_only_led,
+		control_matrix_brightness_first,
+		control_category_first = control_matrix_brightness_first + settings::light_factor_count,
 		control_repair_all_wear = control_category_first + category_count,
 		control_repair_all_damage,
 		control_repair_wear_first,

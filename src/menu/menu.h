@@ -13,6 +13,7 @@
 #include "graphics/headlights.h"
 #include "graphics/mapcolors.h"
 #include "graphics/mapzoom.h"
+#include "graphics/matrixlights.h"
 #include "graphics/vegetation.h"
 #include "settings/settings.h"
 #include "vehicle/gearbox.h"
@@ -285,6 +286,8 @@ namespace menu
 		ambient_lights::state ambient_lights;
 		bool beacons_supported = false;
 		beacons::state beacons;
+		bool matrix_lights_supported = false;
+		matrix_lights::state matrix_lights;
 		bool cornering_lights_supported = false;
 		cornering_lights::state cornering_lights;
 		bool barriers_supported = false;

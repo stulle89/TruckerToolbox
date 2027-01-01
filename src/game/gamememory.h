@@ -94,6 +94,18 @@ namespace game_memory
 		const std::uint8_t *set_parent = nullptr;
 		// Assigns the texture with the shape of a beam and counts its users.
 		const std::uint8_t *assign_mask = nullptr;
+		// The list of everything that takes part in the traffic, and its end. The function tables are only used to recognize the
+		// vehicles of the traffic and those of the players.
+		const std::uint8_t *road_users = nullptr;
+		const std::uint8_t *road_users_end = nullptr;
+		const std::uint8_t *traffic_vehicle_type = nullptr;
+		const std::uint8_t *player_vehicle_type = nullptr;
+		// The variable for the automatic high beam of the game.
+		std::uint8_t *automatic_high_beam = nullptr;
+		// Returns whether objects of the map with this type and these options have no collision.
+		const std::uint8_t *has_no_collision = nullptr;
+		// The function of the physics that searches for what a ray hits.
+		const std::uint8_t *cast_ray = nullptr;
 		// The jump behind the check for the convoy mode when the key for the map is pressed.
 		const std::uint8_t *map_key_jump = nullptr;
 		// The sound system of the game, a handle of its sound library.
@@ -1018,15 +1030,25 @@ namespace game_memory
 			any, 0x0F, 0x28, 0xC6, 0x89, 0x43, 0x48, 0xF3, 0x42, 0x0F, 0x59, 0x44, 0x37, 0x40, 0xF3, 0x0F,
 			0x11, 0x43, 0x4C, 0xF3, 0x42, 0x0F, 0x10, 0x4C, 0x37, 0x44, 0xF3, 0x0F, 0x59, 0xCF, 0xF3, 0x0F,
 			0x11, 0x4B, 0x50};
+		// Adds the direction of the left lamp to the one of the beam.
+		static constexpr int left_pattern[] = {
+			0xF3, 0x41, 0x0F, 0x10, 0x9E, 0xD0, 0x01, 0x00, 0x00, 0xF3, 0x42, 0x0F, 0x10, 0x54, 0x37, 0x04,
+			0xF3, 0x42, 0x0F, 0x10, 0x44, 0x37, 0x08, 0xF3, 0x42, 0x0F, 0x58, 0x1C, 0x37, 0xF3, 0x41, 0x0F,
+			0x58, 0x96, 0xD4, 0x01, 0x00, 0x00, 0xF3, 0x41, 0x0F, 0x58, 0x86, 0xD8, 0x01, 0x00, 0x00};
+		// The same for the right lamp.
+		static constexpr int right_pattern[] = {
+			0xF3, 0x42, 0x0F, 0x10, 0x54, 0x37, 0x0C, 0xF3, 0x42, 0x0F, 0x10, 0x44, 0x37, 0x14, 0xF3, 0x41,
+			0x0F, 0x58, 0x96, 0xDC, 0x01, 0x00, 0x00, 0xF3, 0x41, 0x0F, 0x58, 0x86, 0xE4, 0x01, 0x00, 0x00};
 		code_section section;
 		if (!find_code_section(module, section))
 		{
 			return false;
 		}
 		const std::uint8_t *const beam = find_unique(section, beam_pattern);
-		// The last three belong to the same function.
+		// The last five belong to the same function.
 		return is_cabin_supported(section, source) && find_unique(section, data_pattern) && beam
-			&& find_unique(section, color_pattern) == beam + 0x7D && find_unique(section, range_pattern) == beam + 0xF0;
+			&& find_unique(section, color_pattern) == beam + 0x7D && find_unique(section, range_pattern) == beam + 0xF0
+			&& find_unique(section, left_pattern) == beam + 0x28E && find_unique(section, right_pattern) == beam + 0x31F;
 	}
 
 	// Checks every offset that is used to access the ambient lighting. Requires the addresses found
@@ -1229,6 +1251,220 @@ namespace game_memory
 		result.set_parent = parent;
 		result.assign_mask = assign_mask;
 		return true;
+	}
+
+	// Finds the other vehicles and checks the offsets of the beams that are replaced by the matrix high beam. Requires the
+	// addresses found by find_cornering_light_addresses and find_texture_addresses.
+	inline bool find_matrix_light_addresses(const HMODULE module, addresses &result)
+	{
+		// Searches for the road user that is next to a place.
+		static constexpr int list_pattern[] = {
+			0x48, 0x8B, 0x1D, any, any, any, any, 0x4C, 0x8D, 0x3D, any, any, any, any, 0x45, 0x33,
+			0xE4, 0x0F, 0x29, 0x70, 0xC8, 0xF3, 0x0F, 0x10, 0x35, any, any, any, any, 0x4C, 0x8B, 0xF1,
+			0x41, 0x8B, 0xEC, 0x49, 0x3B, 0xDF, 0x0F, 0x84};
+		// Ignores it without a size.
+		static constexpr int size_pattern[] = {
+			0xF3, 0x0F, 0x10, 0x46, 0x54, 0x0F, 0x2F, 0x46, 0x48, 0x0F, 0x82, any, any, any, any, 0xF3,
+			0x0F, 0x10, 0x46, 0x58, 0x0F, 0x2F, 0x46, 0x4C, 0x0F, 0x82, any, any, any, any, 0xF3, 0x0F,
+			0x10, 0x46, 0x5C, 0x0F, 0x2F, 0x46, 0x50};
+		// Calculates the place relative to it, with its position and its rotation.
+		static constexpr int place_pattern[] = {
+			0x41, 0x0F, 0x10, 0x06, 0x48, 0x8D, 0x56, 0x28, 0x48, 0x8D, 0x4C, 0x24, 0x20, 0x0F, 0x11, 0x44,
+			0x24, 0x20, 0xE8, any, any, any, any, 0x4C, 0x8D, 0x46, 0x38};
+		// Creates a vehicle of the traffic.
+		static constexpr int traffic_pattern[] = {
+			0x48, 0x8D, 0x05, any, any, any, any, 0x48, 0x89, 0x43, 0x10, 0x4C, 0x8D, 0x1D, any, any,
+			any, any, 0x4C, 0x89, 0x1B, 0x48, 0x8D, 0x05, any, any, any, any, 0x48, 0x89, 0xBB, 0x10,
+			0x04, 0x00, 0x00};
+		// Deletes the vehicle of a player.
+		static constexpr int player_pattern[] = {
+			0x48, 0x8D, 0x05, any, any, any, any, 0x48, 0x8B, 0xD9, 0x48, 0x89, 0x01, 0x8B, 0xFA, 0x48,
+			0x8D, 0x05, any, any, any, any, 0x48, 0x89, 0x41, 0x10, 0x48, 0x8D, 0x05, any, any, any,
+			any, 0x48, 0x89, 0x81, 0x80, 0x00, 0x00, 0x00, 0x48, 0x81, 0xC1, 0x68, 0x03, 0x00, 0x00};
+		// Checks whether the high beam of a vehicle of the traffic is on.
+		static constexpr int lights_pattern[] = {
+			0x48, 0x8B, 0x86, 0x10, 0x02, 0x00, 0x00, 0x8B, 0x88, 0xC0, 0x01, 0x00, 0x00, 0xC1, 0xE9, 0x02,
+			0xF6, 0xC1, 0x01, 0x0F, 0x85};
+		// Switches on the high beam of the player, unless the automatic one prevents it.
+		static constexpr int automatic_pattern[] = {
+			0x80, 0xBB, 0x4C, 0x02, 0x00, 0x00, 0x00, 0x7D, 0x24, 0x48, 0x8D, 0x0D, any, any, any, any,
+			0xE8, any, any, any, any, 0x85, 0xC0, 0x74, 0x09, 0x80, 0xBB, 0x89, 0x01, 0x00, 0x00, 0x00,
+			0x74, 0x0B, 0x8B, 0x83, 0x50, 0x02, 0x00, 0x00, 0x83, 0xC8, 0x04};
+		// Does the same while the driver flashes the headlights.
+		static constexpr int flash_pattern[] = {
+			0xF6, 0x83, 0x4D, 0x02, 0x00, 0x00, 0x08, 0x74, 0x20, 0x80, 0xBB, 0xBC, 0x01, 0x00, 0x00, 0x00,
+			0x74, 0x08, 0x8B, 0x83, 0x50, 0x02, 0x00, 0x00, 0xEB, 0x02, 0x33, 0xC0, 0x48, 0x8B, 0x4B, 0x18,
+			0x83, 0xC8, 0x04, 0x09, 0x81, 0xA0, 0x02, 0x00, 0x00};
+		// The values of a beam: its bias and its aspect ratio, and for its second light directly in front of the vehicle the
+		// mask, the range, the brightness and the place.
+		static constexpr int bias_pattern[] = {
+			0x42, 0x8B, 0x44, 0x37, 0x3C, 0x48, 0x8D, 0x4D, 0xEC};
+		static constexpr int aspect_pattern[] = {
+			0x42, 0x8B, 0x44, 0x37, 0x48, 0x89, 0x43, 0x54};
+		static constexpr int near_mask_pattern[] = {
+			0x49, 0x8D, 0x96, 0x90, 0x00, 0x00, 0x00, 0x48, 0x03, 0xD7, 0x49, 0x8D, 0x8C, 0x24, 0x98, 0x00,
+			0x00, 0x00, 0x0F, 0xB7, 0x02};
+		static constexpr int near_range_pattern[] = {
+			0x42, 0x8B, 0x84, 0x37, 0x80, 0x00, 0x00, 0x00, 0x41, 0x89, 0x44, 0x24, 0x48, 0x42, 0x8B, 0x84,
+			0x37, 0x84, 0x00, 0x00, 0x00};
+		static constexpr int near_brightness_pattern[] = {
+			0xF3, 0x42, 0x0F, 0x10, 0x44, 0x37, 0x70, 0x0F, 0x28, 0xD0, 0x0F, 0x28, 0xC8, 0xF3, 0x0F, 0x59,
+			0x43, 0x2C};
+		static constexpr int near_place_pattern[] = {
+			0xF3, 0x42, 0x0F, 0x10, 0x74, 0x37, 0x74, 0xF3, 0x42, 0x0F, 0x10, 0x7C, 0x37, 0x78, 0xF3, 0x46,
+			0x0F, 0x10, 0x44, 0x37, 0x7C};
+		code_section section;
+		if (!find_code_section(module, section))
+		{
+			return false;
+		}
+		const std::uint8_t *const list = find_unique(section, list_pattern);
+		const std::uint8_t *const traffic = find_unique(section, traffic_pattern);
+		const std::uint8_t *const player = find_unique(section, player_pattern);
+		const std::uint8_t *const automatic = find_unique(section, automatic_pattern);
+		const std::uint8_t *const bias = find_unique(section, bias_pattern);
+		if (!list || !traffic || !player || !automatic || !bias || find_unique(section, size_pattern) != list + 0x118
+			|| find_unique(section, place_pattern) != list + 0x145 || !find_unique(section, lights_pattern)
+			|| find_unique(section, flash_pattern) != automatic - 0x4B || find_unique(section, aspect_pattern) != bias + 0x33
+			|| find_unique(section, near_mask_pattern) != bias + 0x27B || find_unique(section, near_range_pattern) != bias + 0x2AB
+			|| find_unique(section, near_brightness_pattern) != bias + 0x2EC
+			|| find_unique(section, near_place_pattern) != bias + 0x3C9)
+		{
+			return false;
+		}
+		std::uint8_t *const variable = const_cast<std::uint8_t *>(resolve_relative(automatic + 0x0C));
+		if (std::strcmp(reinterpret_cast<const char *>(variable + 0x08), "g_automatic_high_beams") != 0)
+		{
+			return false;
+		}
+		result.road_users = resolve_relative(list + 0x03);
+		result.road_users_end = resolve_relative(list + 0x0A);
+		result.traffic_vehicle_type = resolve_relative(traffic + 0x0E);
+		result.player_vehicle_type = resolve_relative(player + 0x03);
+		result.automatic_high_beam = variable;
+		return true;
+	}
+
+	// Finds the functions that show whether something of the map is between two places, and checks the offsets for them.
+	// Requires find_addresses and find_matrix_light_addresses.
+	inline bool find_sight_addresses(const HMODULE module, addresses &result)
+	{
+		// Creates the collision of a loaded object of the map.
+		static constexpr int item_pattern[] = {
+			0x41, 0xF7, 0x41, 0x38, 0x00, 0x00, 0x40, 0x02, 0x75, 0x1E, 0x41, 0x0F, 0xB6, 0x49, 0x0A, 0x41,
+			0x8B, 0x51, 0x34, 0xE8, any, any, any, any, 0x84, 0xC0, 0x75, 0x0C, 0x49, 0x8B, 0x01, 0x49,
+			0x8B, 0xC9, 0xFF, 0x90, 0xB8, 0x01, 0x00, 0x00};
+		// Waits for its model, unless it is loaded.
+		static constexpr int model_pattern[] = {
+			0x48, 0x8B, 0x0D, any, any, any, any, 0x48, 0x8B, 0x91, 0x38, 0x0B, 0x00, 0x00, 0x48, 0x89,
+			0x50, 0x20, 0x48, 0x8B, 0x4B, 0x48, 0x8B, 0x51, 0x18, 0x8B, 0xC2, 0xC1, 0xE8, 0x08, 0xA8, 0x01,
+			0x0F, 0x85, 0xAB, 0x00, 0x00, 0x00, 0xC1, 0xEA, 0x0B, 0xF6, 0xC2, 0x01, 0x0F, 0x85, 0x95, 0x00,
+			0x00, 0x00};
+		// Remembers that the collision exists.
+		static constexpr int done_pattern[] = {
+			0x81, 0x4B, 0x18, 0x00, 0x01, 0x00, 0x00, 0x48, 0x83, 0xC4, 0x20, 0x5B};
+		// Searches the tree with all objects of the map, each part with its box.
+		static constexpr int root_pattern[] = {
+			0x48, 0x8B, 0x93, 0x68, 0x08, 0x00, 0x00, 0x48, 0x8B, 0x12, 0x48, 0x85, 0xD2, 0x75, 0x07, 0x32,
+			0xC0, 0xE9, 0xD9, 0x00, 0x00, 0x00};
+		static constexpr int box_pattern[] = {
+			0xF3, 0x0F, 0x10, 0x43, 0x10, 0x41, 0x0F, 0x2F, 0x46, 0x2C, 0xF3, 0x41, 0x0F, 0x10, 0x4E, 0x18,
+			0x41, 0x0F, 0x10, 0x46, 0x08, 0x0F, 0x97, 0xC0, 0x0F, 0x2F, 0x4B, 0x24, 0x0F, 0x10, 0x53, 0x14};
+		static constexpr int node_pattern[] = {
+			0x48, 0x8B, 0x53, 0x28, 0x48, 0x85, 0xD2, 0x74, 0x0E, 0x49, 0x8B, 0xCE, 0xE8, any, any, any,
+			any, 0x48, 0x8B, 0x5B, 0x30, 0xEB, 0x98, 0x4C, 0x89, 0x64, 0x24, 0x50, 0x4C, 0x8D, 0x63, 0x40,
+			0x4C, 0x89, 0x6C, 0x24, 0x48, 0x44, 0x8B, 0x6B, 0x38, 0x4D, 0x85, 0xED};
+		// Searches the objects that are not part of the tree.
+		static constexpr int groups_pattern[] = {
+			0x48, 0x3B, 0x69, 0x20, 0x0F, 0x83, any, any, any, any, 0x49, 0x8B, 0x47, 0x18, 0x48, 0x8B,
+			0x0C, 0xE8, 0x48, 0x85, 0xC9, 0x0F, 0x84, any, any, any, any, 0xF6, 0x81, 0xD0, 0x00, 0x00,
+			0x00, 0x01, 0x0F, 0x84, any, any, any, any, 0x48, 0x83, 0x79, 0x40, 0x00, 0x0F, 0x84, any,
+			any, any, any, 0x0F, 0x10, 0x07, 0x0F, 0x10, 0x91, 0x94};
+		static constexpr int members_pattern[] = {
+			0x48, 0x8B, 0x59, 0x38, 0x48, 0x8B, 0x41, 0x40, 0x48, 0x8D, 0x34, 0xC3, 0x45, 0x84, 0xE4, 0x74,
+			0x7C, 0x48, 0x3B, 0xDE, 0x0F, 0x84, any, any, any, any, 0x90, 0x48, 0x8B, 0x13, 0xF7, 0x42,
+			0x38, 0x00, 0x00, 0x00, 0x02, 0x75, 0x58};
+		// Converts a place to the one in the physics, and searches for what a moving shape hits.
+		static constexpr int origin_pattern[] = {
+			0xF3, 0x0F, 0x5C, 0xA1, 0x10, 0x01, 0x00, 0x00, 0x0F, 0x28, 0xDD, 0x66, 0x2B, 0x81, 0x1C, 0x01,
+			0x00, 0x00, 0x98, 0x0F, 0xC6, 0xDD, 0x55, 0xF3, 0x0F, 0x5C, 0x99, 0x14, 0x01, 0x00, 0x00, 0x66,
+			0x0F, 0x6E, 0xC8, 0x66, 0x0F, 0xC5, 0xC5, 0x07, 0x0F, 0x5B, 0xC9, 0x66, 0x2B, 0x81, 0x1E, 0x01,
+			0x00, 0x00, 0x98, 0x0F, 0xC6, 0xED, 0xAA, 0xF3, 0x0F, 0x59, 0x0D, any, any, any, any, 0xF3,
+			0x0F, 0x5C, 0xA9, 0x18, 0x01, 0x00, 0x00, 0x48, 0x8B, 0x4D, 0x7F, 0x66, 0x0F, 0x6E, 0xD0};
+		static constexpr int scene_pattern[] = {
+			0x49, 0x8B, 0x8B, 0x78, 0x01, 0x00, 0x00, 0xB8, 0x07, 0x06, 0x00, 0x00, 0x48, 0x89, 0x54, 0x24,
+			0x40, 0x48, 0x8D, 0x55, 0xC7, 0x48, 0x89, 0x54, 0x24, 0x38, 0x48, 0x8D, 0x55, 0xAF, 0x48, 0x89,
+			0x54, 0x24, 0x30, 0x48, 0x8B, 0xD3, 0x66, 0x89, 0x45, 0xAF, 0x48, 0x8B, 0x01, 0x4C, 0x89, 0x54,
+			0x24, 0x28, 0xF3, 0x0F, 0x11, 0x74, 0x24, 0x20, 0xFF, 0x90, 0xF8, 0x02, 0x00, 0x00};
+		// Searches for what a ray hits.
+		static constexpr int ray_pattern[] = {
+			0xF3, 0x0F, 0x11, 0x5C, 0x24, 0x20, 0x4C, 0x8B, 0xDC, 0x53, 0x48, 0x83, 0xEC, 0x70, 0x0F, 0xAE,
+			0x9C, 0x24, 0x88, 0x00, 0x00, 0x00, 0x8B, 0x9C, 0x24, 0x88, 0x00, 0x00, 0x00, 0x4C, 0x8B, 0xD1,
+			0xC7, 0x84, 0x24, 0x88, 0x00, 0x00, 0x00, 0xC0, 0x9F, 0x00, 0x00, 0x0F, 0xAE, 0x94, 0x24, 0x88,
+			0x00, 0x00, 0x00, 0x0F, 0x18, 0x02, 0x41, 0x0F, 0x18, 0x00, 0xF3, 0x41, 0x0F, 0x10, 0x43, 0x20,
+			0x4D, 0x8D, 0x4B, 0x20, 0x48, 0x8B, 0x84, 0x24, 0xA8, 0x00, 0x00, 0x00, 0x49, 0x89, 0x53, 0xC8,
+			0x49, 0x8D, 0x53, 0xC8, 0x4D, 0x89, 0x43, 0xD0, 0x4C, 0x8B, 0x84, 0x24, 0xA0, 0x00, 0x00, 0x00,
+			0x0F, 0xB7, 0x08, 0x48, 0x8B, 0x84, 0x24, 0xB8, 0x00, 0x00, 0x00, 0x49, 0xC7, 0x43, 0xC0, 0x00,
+			0x00, 0x00, 0x00, 0x49, 0x89, 0x43, 0xB8, 0x48, 0x8B, 0x84, 0x24, 0xB0, 0x00, 0x00, 0x00, 0x49,
+			0x89, 0x43, 0xB0, 0x48, 0x8B, 0x84, 0x24, 0xC0, 0x00, 0x00, 0x00, 0xF3, 0x0F, 0x11, 0x44, 0x24,
+			0x50, 0x0F, 0x57, 0xC0, 0x66, 0x41, 0x89, 0x4B, 0x20, 0x49, 0x8B, 0xCA, 0x49, 0x89, 0x43, 0xA8,
+			0xF3, 0x0F, 0x11, 0x44, 0x24, 0x68, 0xF3, 0x0F, 0x7F, 0x44, 0x24, 0x58};
+		code_section section;
+		if (!find_code_section(module, section))
+		{
+			return false;
+		}
+		const std::uint8_t *const item = find_unique(section, item_pattern);
+		const std::uint8_t *const box = find_unique(section, box_pattern);
+		const std::uint8_t *const groups = find_unique(section, groups_pattern);
+		const std::uint8_t *const origin = find_unique(section, origin_pattern);
+		const std::uint8_t *const ray = find_unique(section, ray_pattern);
+		if (!item || !box || !groups || !origin || !ray || !find_unique(section, model_pattern) || !find_unique(section, done_pattern)
+			|| !find_unique(section, root_pattern) || find_unique(section, node_pattern) != box + 0x51
+			|| find_unique(section, members_pattern) != groups + 0x82 || find_unique(section, scene_pattern) != origin + 0x148)
+		{
+			return false;
+		}
+		result.has_no_collision = resolve_relative(item + 0x14);
+		result.cast_ray = ray;
+		return true;
+	}
+
+	// Checks the offsets that lead to the reaction of the traffic to the high beam of the player. Requires
+	// find_matrix_light_addresses.
+	inline bool is_high_beam_reaction_supported(const HMODULE module)
+	{
+		// Asks the vehicle of the player whether its high beam is on.
+		static constexpr int question_pattern[] = {
+			0x48, 0x8B, 0x8E, 0x08, 0x02, 0x00, 0x00, 0xBA, 0x04, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x01, 0xFF,
+			0x50, 0x70, 0x84, 0xC0};
+		// Creates the rule for the other vehicles that it dazzles them.
+		static constexpr int creation_pattern[] = {
+			0x4C, 0x39, 0xB6, 0x50, 0x02, 0x00, 0x00, 0x75, 0x58, 0x48, 0x8B, 0x0D, any, any, any, any,
+			0xBA, 0x00, 0x80, 0x00, 0x00, 0xE8, any, any, any, any, 0xF3, 0x0F, 0x10, 0x1D, any, any,
+			any, any, 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x48, 0x8B, 0xD6, 0xF3, 0x0F, 0x11, 0x7C, 0x24,
+			0x20, 0x48, 0x8B, 0xC8, 0x48, 0x89, 0x86, 0x50, 0x02, 0x00, 0x00};
+		// Answers the question.
+		static constexpr int answer_pattern[] = {
+			0x48, 0x8B, 0x41, 0x08, 0x85, 0x90, 0xA0, 0x02, 0x00, 0x00, 0x0F, 0x95, 0xC0, 0xC3};
+		// Selects the reaction of another vehicle by the kind of the rule.
+		static constexpr int reaction_pattern[] = {
+			0x41, 0x8B, 0x4E, 0x20, 0x41, 0x0F, 0x57, 0xFC, 0xF3, 0x0F, 0x5C, 0xF8, 0x85, 0xC9, 0x0F, 0x84,
+			any, any, any, any, 0x83, 0xE9, 0x01, 0x0F, 0x84, any, any, any, any, 0x83, 0xE9, 0x01,
+			0x0F, 0x84, any, any, any, any, 0x83, 0xE9, 0x01, 0x0F, 0x84, any, any, any, any, 0x83,
+			0xF9, 0x04, 0x0F, 0x85};
+		// Returns the distance up to which a rule applies, 0 for unknown kinds.
+		static constexpr int distance_pattern[] = {
+			0x40, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x8B, 0x41, 0x20, 0x48, 0x8B, 0xD9, 0x83, 0xF8, 0x07, 0x77,
+			0x78};
+		code_section section;
+		if (!find_code_section(module, section))
+		{
+			return false;
+		}
+		const std::uint8_t *const question = find_unique(section, question_pattern);
+		return question && find_unique(section, creation_pattern) == question + 0x37 && find_unique(section, answer_pattern)
+			&& find_unique(section, reaction_pattern) && find_unique(section, distance_pattern);
 	}
 
 	// Checks the offsets that lead from a flare to its material. Requires find_map_arrow_addresses and find_texture_addresses.
@@ -2728,16 +2964,29 @@ namespace game_memory
 
 	struct headlight_beam
 	{
+		// Pitch, heading and roll of the left and the right lamp, in degrees.
+		float direction[6];
 		float colors[beam_color_parts];
+		float bias;
 		// In meters.
 		float range;
 		// In degrees.
 		float angle;
+		float aspect;
+		// Of the second light directly in front of the vehicle: brightness, place, direction, bias, range, angle and aspect ratio.
+		float near_light[8];
 	};
+
+	// The values up to the second light are next to each other in the game as well.
+	static_assert(offsetof(headlight_beam, colors) == 0x18 && offsetof(headlight_beam, bias) == 0x3C
+		&& offsetof(headlight_beam, range) == 0x40 && offsetof(headlight_beam, aspect) == 0x48
+		&& offsetof(headlight_beam, near_light) == 0x4C);
 
 	struct headlight_values
 	{
 		headlight_beam beams[beam_count];
+		// Of the left and the right lamp, in degrees, positive is up. The game adds the one of the beam.
+		float pitch[2];
 	};
 
 	// Accesses memory without protection.
@@ -2746,10 +2995,11 @@ namespace game_memory
 		for (int index = 0; index < beam_count; ++index)
 		{
 			const std::uint8_t *const beam = data + 0x1E8 + index * 0xB8;
-			std::memcpy(result.beams[index].colors, beam + 0x18, sizeof(result.beams[index].colors));
-			result.beams[index].range = read<float>(beam + 0x40);
-			result.beams[index].angle = read<float>(beam + 0x44);
+			std::memcpy(&result.beams[index], beam, offsetof(headlight_beam, near_light));
+			std::memcpy(result.beams[index].near_light, beam + 0x70, sizeof(result.beams[index].near_light));
 		}
+		result.pitch[0] = read<float>(data + 0x1D0);
+		result.pitch[1] = read<float>(data + 0x1DC);
 	}
 
 	// Finds the data of the headlights that are installed in the player's vehicle. Returns false
@@ -2784,10 +3034,11 @@ namespace game_memory
 			for (int index = 0; index < beam_count; ++index)
 			{
 				std::uint8_t *const beam = data + 0x1E8 + index * 0xB8;
-				std::memcpy(beam + 0x18, values.beams[index].colors, sizeof(values.beams[index].colors));
-				*reinterpret_cast<float *>(beam + 0x40) = values.beams[index].range;
-				*reinterpret_cast<float *>(beam + 0x44) = values.beams[index].angle;
+				std::memcpy(beam, &values.beams[index], offsetof(headlight_beam, near_light));
+				std::memcpy(beam + 0x70, values.beams[index].near_light, sizeof(values.beams[index].near_light));
 			}
+			*reinterpret_cast<float *>(data + 0x1D0) = values.pitch[0];
+			*reinterpret_cast<float *>(data + 0x1DC) = values.pitch[1];
 			return true;
 		}
 		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
@@ -3847,6 +4098,232 @@ namespace game_memory
 		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
 		{
 			return false;
+		}
+	}
+
+	// The textures with the shapes of the beams, while another beam uses the ones of the low beam.
+	struct beam_mask
+	{
+		std::uint16_t original = no_texture;
+		bool replaced = false;
+	};
+	// Of the light far away and the one directly in front of the vehicle.
+	constexpr int beam_mask_count = 2;
+	using beam_masks = beam_mask[beam_count][beam_mask_count];
+
+	// Gives all other beams the shape of the low beam, or their own one again. The game counts the users of the textures, so
+	// it can remove the headlights at any time.
+	inline bool change_beam_masks(const addresses &source, std::uint8_t *const data, const std::uint8_t *const type,
+		const bool low_beam, beam_masks &masks)
+	{
+		__try
+		{
+			const auto assign = [&source](void *const variable, const std::uint16_t texture)
+			{
+				reinterpret_cast<void (*)(void *, std::uint32_t)>(reinterpret_cast<std::uintptr_t>(source.assign_mask))(
+					variable, texture);
+			};
+			// The highest bit is only set while the object exists.
+			const bool exists = data && read<const std::uint8_t *>(data) == type && read<std::uint32_t>(data + 0x08) >> 31;
+			for (int index = 1; index < beam_count; ++index)
+			{
+				for (int light = 0; light < beam_mask_count; ++light)
+				{
+					beam_mask &mask = masks[index][light];
+					const std::size_t offset = light == 0 ? 0x4C : 0x90;
+					std::uint8_t *const variable = data + 0x1E8 + index * 0xB8 + offset;
+					const std::uint16_t current = exists ? read<std::uint16_t>(variable) : no_texture;
+					const std::uint16_t low = exists ? read<std::uint16_t>(data + 0x1E8 + offset) : no_texture;
+					if (low_beam && exists && current != low)
+					{
+						assign(&mask.original, current);
+						assign(variable, low);
+						mask.replaced = true;
+					}
+					else if (!low_beam && mask.replaced)
+					{
+						if (exists && current == low)
+						{
+							assign(variable, mask.original);
+						}
+						assign(&mask.original, no_texture);
+						mask.replaced = false;
+					}
+				}
+			}
+			return exists;
+		}
+		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+		{
+			return false;
+		}
+	}
+
+	struct high_beam_state
+	{
+		bool lit = false;
+		// While the driver flashes the headlights.
+		bool flashing = false;
+	};
+
+	// Both are false without a vehicle.
+	inline high_beam_state read_high_beam(const addresses &source)
+	{
+		high_beam_state result;
+		__try
+		{
+			const std::uint8_t *const game = read<const std::uint8_t *>(source.game_pointer);
+			const std::uint8_t *const player = game ? read<const std::uint8_t *>(game + 0x31B0) : nullptr;
+			// The highest bit is only set while the object exists.
+			const std::uint8_t *const actor = player && (read<std::uint32_t>(player + 0x08) & 0x80000000) != 0
+				? read<const std::uint8_t *>(player + 0x18) : nullptr;
+			result.lit = actor && (read<std::uint32_t>(actor + 0x2A0) & 0x04) != 0;
+			result.flashing = result.lit && (read<std::uint8_t>(player + 0x24D) & 0x08) != 0;
+		}
+		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+		{
+			result = high_beam_state();
+		}
+		return result;
+	}
+
+	// Switches the automatic high beam of the game off without changing the option, or lets the game read its option again.
+	// Returns whether something was changed.
+	inline bool suspend_automatic_high_beam(const addresses &source, const bool suspended)
+	{
+		__try
+		{
+			std::uint8_t *const variable = source.automatic_high_beam;
+			auto &number = *reinterpret_cast<std::uint32_t *>(variable + 0x118);
+			if (!suspended)
+			{
+				// The number is not valid anymore.
+				variable[0x116] = 0;
+				return true;
+			}
+			if (variable[0x116] && number == 0)
+			{
+				return false;
+			}
+			number = 0;
+			variable[0x116] = 1;
+			return true;
+		}
+		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+		{
+			return false;
+		}
+	}
+
+	// Oncoming vehicles flash their headlights while the high beam of the player is on. Selects whether they do this. The game creates
+	// the rule for it when the high beam comes on and deletes it afterwards.
+	inline void set_high_beam_reaction(const addresses &source, const bool reacts)
+	{
+		constexpr int max_road_users = 4096;
+		constexpr std::uint32_t dazzles = 1;
+		// The game also creates its rules with this kind, before it selects the real one. Nobody reacts to it.
+		constexpr std::uint32_t no_kind = 8;
+		__try
+		{
+			const std::uint8_t *const game = read<const std::uint8_t *>(source.game_pointer);
+			const std::uint8_t *const player = game ? read<const std::uint8_t *>(game + 0x31B0) : nullptr;
+			const std::uint8_t *const actor = player ? read<const std::uint8_t *>(player + 0x18) : nullptr;
+			const std::uint8_t *entry = actor ? read<const std::uint8_t *>(source.road_users) : nullptr;
+			for (int index = 0; entry && entry != source.road_users_end && index < max_road_users; ++index)
+			{
+				const std::uint8_t *const object = entry - 0x18;
+				entry = read<const std::uint8_t *>(entry);
+				if (read<const std::uint8_t *>(object) != source.player_vehicle_type)
+				{
+					continue;
+				}
+				// The other players in a convoy have such an object as well.
+				const std::uint8_t *const vehicle = read<const std::uint8_t *>(object + 0x208);
+				if (!vehicle || read<const std::uint8_t *>(vehicle + 0x08) != actor)
+				{
+					continue;
+				}
+				std::uint8_t *const rule = read<std::uint8_t *>(object + 0x250);
+				if (rule && read<const std::uint8_t *>(rule + 0x18) == object
+					&& read<std::uint32_t>(rule + 0x20) == (reacts ? no_kind : dazzles))
+				{
+					*reinterpret_cast<std::uint32_t *>(rule + 0x20) = reacts ? dazzles : no_kind;
+				}
+				return;
+			}
+		}
+		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+		{
+		}
+	}
+
+	constexpr int max_road_vehicles = 256;
+
+	// A vehicle of the traffic or of a player, or one of its trailers.
+	struct road_vehicle
+	{
+		// In meters, in the same system as the telemetry.
+		double position[3];
+		// A quaternion with the real part first.
+		float rotation[4];
+		// The corners of the box around it, relative to the position: right, up and back.
+		float lowest[3];
+		float highest[3];
+		bool player;
+		// 0 for the vehicle, then its trailers.
+		int trailer;
+		// Only to recognize it in the next frame.
+		const std::uint8_t *object;
+	};
+
+	// Reads all vehicles with lights, each one before its trailers. Parked vehicles have none. Returns their number.
+	inline int read_road_vehicles(const addresses &source, road_vehicle (&result)[max_road_vehicles])
+	{
+		using pointer = const std::uint8_t *;
+		constexpr int max_road_users = 4096;
+		constexpr int max_trailers = 4;
+		// The parking lights and the low beam.
+		constexpr std::uint32_t visible_lights = 0x03;
+		constexpr double square_size = 512;
+		int count = 0;
+		__try
+		{
+			pointer entry = read<pointer>(source.road_users);
+			for (int index = 0; entry && entry != source.road_users_end && index < max_road_users; ++index)
+			{
+				pointer object = entry - 0x18;
+				entry = read<pointer>(entry);
+				const pointer type = read<pointer>(object);
+				const bool player = type == source.player_vehicle_type;
+				if (!player && type != source.traffic_vehicle_type)
+				{
+					continue;
+				}
+				const pointer lamps = player ? nullptr : read<pointer>(object + 0x210);
+				if (lamps && !(read<std::uint32_t>(lamps + 0x1C0) & visible_lights))
+				{
+					continue;
+				}
+				for (int trailer = 0; object && trailer <= max_trailers && count < max_road_vehicles; ++trailer)
+				{
+					road_vehicle &vehicle = result[count++];
+					vehicle.position[0] = read<float>(object + 0x28) + square_size * read<std::int16_t>(object + 0x34);
+					vehicle.position[1] = read<float>(object + 0x2C);
+					vehicle.position[2] = read<float>(object + 0x30) + square_size * read<std::int16_t>(object + 0x36);
+					std::memcpy(vehicle.rotation, object + 0x38, sizeof(vehicle.rotation));
+					std::memcpy(vehicle.lowest, object + 0x48, sizeof(vehicle.lowest));
+					std::memcpy(vehicle.highest, object + 0x54, sizeof(vehicle.highest));
+					vehicle.player = player;
+					vehicle.trailer = trailer;
+					vehicle.object = object;
+					object = read<pointer>(object + 0x68);
+				}
+			}
+			return count;
+		}
+		__except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)
+		{
+			return 0;
 		}
 	}
 
@@ -8023,6 +8500,206 @@ namespace game_memory
 		{
 			return false;
 		}
+	}
+
+	// The place of a line between two points in the boxes of the map. Besides the east, the height and the south, they also contain
+	// half of the sum and half of the difference of the first and the last one.
+	struct map_box
+	{
+		float lowest[5];
+		float highest[5];
+	};
+
+	inline map_box box_around(const double (&first)[3], const double (&second)[3], const float space)
+	{
+		map_box result;
+		for (int part = 0; part < 5; ++part)
+		{
+			const auto value = [part](const double (&place)[3])
+			{
+				return static_cast<float>(part < 3 ? place[part] : (place[0] + (part == 3 ? place[2] : -place[2])) / 2);
+			};
+			result.lowest[part] = (std::min)(value(first), value(second)) - space;
+			result.highest[part] = (std::max)(value(first), value(second)) + space;
+		}
+		return result;
+	}
+
+	// Accesses memory without protection, like the next two functions.
+	inline bool is_box_touched(const std::uint8_t *const address, const map_box &box)
+	{
+		map_box other;
+		std::memcpy(&other, address, sizeof(other));
+		for (int part = 0; part < 5; ++part)
+		{
+			if (!(other.lowest[part] <= box.highest[part] && other.highest[part] >= box.lowest[part]))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// The game only creates the collision of the objects around vehicles. This does the same for one that is farther away, but never
+	// waits for objects that are not loaded yet. Later the game removes it itself, unless this is repeated. Returns false if it has to
+	// be created, but there is no time left.
+	inline bool create_collision(const addresses &source, std::uint8_t *const item, const std::int64_t deadline)
+	{
+		constexpr std::uint32_t ignored = 0x2400000;
+		if (!item || (read<std::uint32_t>(item + 0x38) & ignored) || reinterpret_cast<bool (*)(std::uint32_t, std::uint32_t)>(
+			reinterpret_cast<std::uintptr_t>(source.has_no_collision))(read<std::uint8_t>(item + 0x0A), read<std::uint32_t>(item + 0x34)))
+		{
+			return true;
+		}
+		const auto *const model = read<const std::uint8_t *>(item + 0x48);
+		const std::uint32_t state = model ? read<std::uint32_t>(model + 0x18) : 0;
+		if (!(state & 0x800))
+		{
+			return true;
+		}
+		LARGE_INTEGER now = {};
+		if (!(state & 0x100) && QueryPerformanceCounter(&now) && now.QuadPart >= deadline)
+		{
+			return false;
+		}
+		const auto create = read<std::uintptr_t>(read<const std::uint8_t *>(item) + 0x1B8);
+		reinterpret_cast<void (*)(std::uint8_t *)>(create)(item);
+		return true;
+	}
+
+	// Creates the collision of all loaded objects around the line between two places. The deadline is a value of the performance
+	// counter. Returns false if something is missing because of it.
+	inline bool prepare_sight(const addresses &source, const double (&from)[3], const double (&to)[3], const float space,
+		const std::int64_t deadline)
+	{
+		constexpr int largest_stack = 128;
+		constexpr int most_nodes = 20000;
+		constexpr std::uint64_t most_groups = 4096;
+		const auto *const game = read<const std::uint8_t *>(source.game_pointer);
+		if (!game)
+		{
+			return false;
+		}
+		const map_box box = box_around(from, to, space);
+		const auto create_all = [&source, &box, deadline](std::uint8_t *const *const items, const std::uint64_t count)
+		{
+			bool complete = true;
+			for (std::uint64_t index = 0; index < count && complete; ++index)
+			{
+				complete = !is_box_touched(reinterpret_cast<const std::uint8_t *>(items[index]) + 0x0C, box)
+					|| create_collision(source, items[index], deadline);
+			}
+			return complete;
+		};
+		const auto *const tree = read<const std::uint8_t *>(game + 0x868);
+		const std::uint8_t *nodes[largest_stack] = {tree ? read<const std::uint8_t *>(tree) : nullptr};
+		int waiting = nodes[0] ? 1 : 0;
+		for (int visited = 0; waiting > 0; ++visited)
+		{
+			const std::uint8_t *const node = nodes[--waiting];
+			if (visited >= most_nodes || waiting + 2 > largest_stack)
+			{
+				return false;
+			}
+			if (!is_box_touched(node, box))
+			{
+				continue;
+			}
+			if (const auto *const child = read<const std::uint8_t *>(node + 0x28))
+			{
+				nodes[waiting++] = child;
+				nodes[waiting++] = read<const std::uint8_t *>(node + 0x30);
+			}
+			else if (!create_all(reinterpret_cast<std::uint8_t *const *>(node + 0x40), read<std::uint32_t>(node + 0x38)))
+			{
+				return false;
+			}
+		}
+		const auto *const manager = read<const std::uint8_t *>(game + 0x968);
+		const auto *const groups = manager ? read<const std::uint8_t *const *>(manager + 0x18) : nullptr;
+		const std::uint64_t count = groups ? read<std::uint64_t>(manager + 0x20) : 0;
+		for (std::uint64_t index = 0; index < count && index < most_groups; ++index)
+		{
+			const std::uint8_t *const group = groups[index];
+			if (group && (read<std::uint8_t>(group + 0xD0) & 1) && is_box_touched(group + 0x80, box)
+				&& !create_all(read<std::uint8_t *const *>(group + 0x38), read<std::uint64_t>(group + 0x40)))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// The object with which the physics of the game reports what a ray hits. Only the order of its parts matters.
+	class ray_result
+	{
+	public:
+		virtual bool add(const void *, std::uint32_t)
+		{
+			return false;
+		}
+		virtual void finish()
+		{
+		}
+		virtual void unused()
+		{
+		}
+
+		std::uint8_t hit[0x40] = {};
+		bool blocked = false;
+		const void *list = nullptr;
+		std::uint32_t list_size = 0;
+		std::uint32_t list_count = 0;
+	};
+
+	// Whether something of the map that cannot move is between two places: the landscape, buildings, bridges, tunnels and walls with
+	// a collision, but no vehicles and no vegetation. Returns false if the physics are not available.
+	inline bool read_line_of_sight(const addresses &source, const double (&from)[3], const double (&to)[3], bool &blocked)
+	{
+		// The layout of the library.
+		struct ray_filter
+		{
+			std::uint32_t groups[4];
+			std::uint16_t flags;
+			// The ray ignores the objects of other owners. All objects of the game have the first one.
+			std::uint8_t owner;
+		};
+		constexpr double square_size = 512;
+		constexpr std::uint32_t map_group = 1;
+		constexpr std::uint16_t only_static = 0x01;
+		constexpr std::uint16_t any_hit = 0x10;
+		constexpr std::uint16_t details = 0x07;
+		const auto *const game = read<const std::uint8_t *>(source.game_pointer);
+		const auto *const scene = game ? read<const std::uint8_t *>(game + 0x2DA0) : nullptr;
+		auto *const physics = scene ? read<std::uint8_t *>(scene + 0x178) : nullptr;
+		if (!physics || read<const std::uint8_t *>(read<const std::uint8_t *>(physics) + 0x2F0) != source.cast_ray)
+		{
+			return false;
+		}
+		const double origin[3] = {read<float>(scene + 0x110) + square_size * read<std::int16_t>(scene + 0x11C),
+			read<float>(scene + 0x114), read<float>(scene + 0x118) + square_size * read<std::int16_t>(scene + 0x11E)};
+		const double difference[3] = {to[0] - from[0], to[1] - from[1], to[2] - from[2]};
+		const double length = std::sqrt(difference[0] * difference[0] + difference[1] * difference[1] + difference[2] * difference[2]);
+		blocked = false;
+		if (!(length > 0.1))
+		{
+			return true;
+		}
+		float start[3];
+		float direction[3];
+		for (int part = 0; part < 3; ++part)
+		{
+			start[part] = static_cast<float>(from[part] - origin[part]);
+			direction[part] = static_cast<float>(difference[part] / length);
+		}
+		const ray_filter filter = {{1u << map_group}, only_static | any_hit, 0};
+		ray_result result;
+		using function = bool (*)(std::uint8_t *, const float *, const float *, float, ray_result *, const std::uint16_t *,
+			const ray_filter *, void *, const void *);
+		reinterpret_cast<function>(reinterpret_cast<std::uintptr_t>(source.cast_ray))(physics, start, direction,
+			static_cast<float>(length), &result, &details, &filter, nullptr, nullptr);
+		blocked = result.blocked;
+		return true;
 	}
 
 	// The events of a company or a bus stop. The game creates another event whenever it creates a job, because it does

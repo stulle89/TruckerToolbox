@@ -335,6 +335,17 @@ namespace settings
 	bool operator==(const light_tint &first, const light_tint &second);
 	bool operator!=(const light_tint &first, const light_tint &second);
 
+	struct matrix_options
+	{
+		bool enabled = TRUCKERTOOLBOX_MATRIX_HIGH_BEAM;
+		// A multiple of the original high beam, one of light_factors.
+		int brightness = TRUCKERTOOLBOX_MATRIX_BRIGHTNESS;
+		// The normal high beam of the game is used while the headlights have another color.
+		bool only_led = TRUCKERTOOLBOX_MATRIX_ONLY_LED;
+	};
+
+	bool operator==(const matrix_options &first, const matrix_options &second);
+
 	// The brightness of the cornering lights in percent of the low beam, and their width in degrees.
 	constexpr int lowest_cornering_brightness = 10;
 	constexpr int highest_cornering_brightness = 200;
@@ -706,11 +717,14 @@ namespace settings
 		int light_brightness = TRUCKERTOOLBOX_LIGHT_BRIGHTNESS;
 		light_color headlight_color = TRUCKERTOOLBOX_LIGHT_COLOR;
 		light_angle headlight_angle = TRUCKERTOOLBOX_LIGHT_ANGLE;
+		// The headlights move down and up when they are switched on for the first time.
+		bool headlight_leveling = TRUCKERTOOLBOX_HEADLIGHT_LEVELING;
 		light_tint daytime_color = TRUCKERTOOLBOX_DAYTIME_LIGHT_COLOR;
 		daytime_brightness daytime_light_brightness = TRUCKERTOOLBOX_DAYTIME_LIGHT_BRIGHTNESS;
 		light_tint ambient_color = TRUCKERTOOLBOX_AMBIENT_LIGHT_COLOR;
 		ambient_brightness ambient_light_brightness = TRUCKERTOOLBOX_AMBIENT_LIGHT_BRIGHTNESS;
 		light_tint beacon_color = TRUCKERTOOLBOX_BEACON_COLOR;
+		matrix_options matrix_high_beam;
 		cornering_options cornering_lights;
 		// Small dots instead of the symbols of the game at roads that cannot be used.
 		bool barrier_dots = TRUCKERTOOLBOX_BARRIER_DOTS;
